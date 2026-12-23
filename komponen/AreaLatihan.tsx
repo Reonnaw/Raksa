@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
 import type { SampelGerak } from "@/lib/profil-kecepatan";
 import { mulaiSumberSimulasi } from "@/lib/sumber-simulasi";
 import { bacaWarnaBidang, gambarBidang, type Pemandangan } from "./gambarBidang";
@@ -9,9 +9,11 @@ type PropsAreaLatihan = {
   /** Diubah lewat ref supaya gerakan tidak memicu render React. */
   pemandanganRef: RefObject<Pemandangan>;
   onSampel: (sampel: SampelGerak) => void;
+  /** Panel di kanan kanvas pada laptop, di bawahnya pada HP. */
+  children: ReactNode;
 };
 
-export function AreaLatihan({ pemandanganRef, onSampel }: PropsAreaLatihan) {
+export function AreaLatihan({ pemandanganRef, onSampel, children }: PropsAreaLatihan) {
   const kanvasRef = useRef<HTMLCanvasElement>(null);
   const terimaSampel = useEffectEvent(onSampel);
 
@@ -36,11 +38,14 @@ export function AreaLatihan({ pemandanganRef, onSampel }: PropsAreaLatihan) {
   }, [pemandanganRef]);
 
   return (
-    <canvas
-      ref={kanvasRef}
-      role="img"
-      aria-label="Area latihan. Titik awal ada di bawah, target muncul di atasnya."
-      className="aspect-4/3 w-full max-w-[calc((100dvh-11rem)*4/3)] cursor-none touch-none rounded-besar border border-garis bg-kartu"
-    />
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <canvas
+        ref={kanvasRef}
+        role="img"
+        aria-label="Area latihan. Titik awal ada di bawah, target muncul di atasnya."
+        className="aspect-4/3 w-full max-w-[calc((100dvh-11rem)*4/3)] cursor-none touch-none rounded-besar border border-garis bg-kartu"
+      />
+      <div className="space-y-5">{children}</div>
+    </div>
   );
 }
