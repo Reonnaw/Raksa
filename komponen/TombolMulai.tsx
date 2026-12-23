@@ -7,9 +7,9 @@ import { useTersimpan } from "./useTersimpan";
 export function TombolMulai() {
   const kalibrasi = useTersimpan(KUNCI_KALIBRASI, sesuaiKalibrasi);
 
-  // Belum terbaca: tombol disembunyikan sesaat supaya tidak berganti di depan mata.
-  if (kalibrasi === undefined) return <span className="min-h-14" />;
-  if (!kalibrasi) return <Tombol href="/kalibrasi">Atur posisi awal</Tombol>;
+  // Belum terbaca: tombolnya tetap ada, karena halaman latihan bisa mengarahkan ke atur posisi.
+  if (kalibrasi === undefined) return <Tombol href="/latihan">Mulai latihan</Tombol>;
+  if (kalibrasi === null) return <Tombol href="/kalibrasi">Atur posisi awal</Tombol>;
   return (
     <>
       <Tombol href="/latihan">Mulai latihan</Tombol>

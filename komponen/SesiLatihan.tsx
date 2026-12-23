@@ -9,6 +9,7 @@ import { hitungRingkasan, KUNCI_RINGKASAN } from "@/lib/ringkasan";
 import { pilihPetunjukGerak, pilihSaran } from "@/lib/saran";
 import { catatPercobaan, mulaiBlokBerikutnya, nilaiPercobaan, SESI_BARU } from "@/lib/sesi";
 import { AreaLatihan } from "./AreaLatihan";
+import { KipasContoh } from "./KipasContoh";
 import { LayarIstirahat } from "./LayarIstirahat";
 import { LayarSelesai } from "./LayarSelesai";
 import { PanelLatihan } from "./PanelLatihan";
@@ -116,11 +117,16 @@ export function SesiLatihan() {
   if (kalibrasi === undefined) return null;
   if (kalibrasi === null) {
     return (
-      <>
-        <h2 className="text-3xl">Atur posisi awal dulu</h2>
-        <p>Target latihan mengikuti jangkauan nyamanmu, jadi perlu diukur sekali.</p>
-        <Tombol href="/kalibrasi">Atur posisi awal</Tombol>
-      </>
+      <section className="grid items-center gap-8 lg:min-h-[calc(100dvh-7.75rem)] lg:grid-cols-[2fr_3fr] lg:gap-12">
+        <div>
+          <h2 className="mb-4 text-3xl lg:text-5xl lg:leading-[1.15]">Atur posisi awal dulu</h2>
+          <p className="mb-8 max-w-[34ch] text-xl">
+            Target latihan mengikuti jangkauan nyamanmu, jadi perlu diukur sekali.
+          </p>
+          <Tombol href="/kalibrasi">Atur posisi awal</Tombol>
+        </div>
+        <KipasContoh />
+      </section>
     );
   }
   return <LatihanBerjalan kalibrasi={kalibrasi} />;

@@ -12,7 +12,7 @@ import { Tombol } from "./Tombol";
 function useAdegan(pandangan: NamaPandangan, onSaran: (saran: Saran) => void) {
   const wadahRef = useRef<HTMLDivElement>(null);
   const adeganRef = useRef<Adegan | null>(null);
-  const [gagal, setGagal] = useState(false);
+  const [keadaan, setKeadaan] = useState<"memuat" | "siap" | "gagal">("memuat");
   const terimaSaran = useEffectEvent(onSaran);
   const lihatPandangan = useEffectEvent(() => adeganRef.current?.lihat(pandangan));
 
@@ -27,8 +27,9 @@ function useAdegan(pandangan: NamaPandangan, onSaran: (saran: Saran) => void) {
           onSaran: (saran) => terimaSaran(saran),
         });
         lihatPandangan();
+        setKeadaan("siap");
       })
-      .catch(() => setGagal(true));
+      .catch(() => setKeadaan("gagal"));
 
     return () => {
       ditinggalkan = true;
@@ -39,7 +40,7 @@ function useAdegan(pandangan: NamaPandangan, onSaran: (saran: Saran) => void) {
 
   useEffect(() => lihatPandangan(), [pandangan]);
 
-  return { wadahRef, adeganRef, gagal };
+  return { wadahRef, adeganRef, keadaan };
 }
 
 function TulisanSaran({ jenis, teks }: Saran) {
@@ -54,7 +55,7 @@ function TulisanSaran({ jenis, teks }: Saran) {
 export function AdeganLatihan({ pandangan }: { pandangan: NamaPandangan }) {
   const [saran, setSaran] = useState<Saran | null>(null);
   const [condong, setCondong] = useState(false);
-  const { wadahRef, adeganRef, gagal } = useAdegan(pandangan, setSaran);
+  const { wadahRef, adeganRef, keadaan } = useAdegan(pandangan, setSaran);
 
   const gantiCondong = () => {
     adeganRef.current?.condongkan(!condong);
@@ -62,7 +63,7 @@ export function AdeganLatihan({ pandangan }: { pandangan: NamaPandangan }) {
     setCondong(!condong);
   };
 
-  if (gagal) return <KipasContoh />;
+  if (keadaan === "gagal") return <KipasContoh />;
   return (
     <div className="flex h-full flex-col gap-3">
       <div
@@ -70,7 +71,11 @@ export function AdeganLatihan({ pandangan }: { pandangan: NamaPandangan }) {
         role="img"
         aria-label="Seseorang duduk di depan meja, memegang lengan mekanik, dan melihat laptop."
         className="relative min-h-0 flex-1 touch-pan-y overflow-hidden rounded-besar border border-garis bg-lembut"
-      />
+      >
+        {keadaan === "memuat" && (
+          <p className="flex h-full items-center justify-center text-redup">Menyiapkan gambar alat.</p>
+        )}
+      </div>
       <div className="grid grid-cols-2 items-center gap-x-3 lg:grid-cols-[auto_auto_1fr]">
         <Tombol
           ragam="kedua"
