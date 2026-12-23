@@ -7,6 +7,7 @@ import type { PercobaanSelesai } from "@/lib/percobaan";
 import { catatPercobaan, mulaiBlokBerikutnya, nilaiPercobaan, SESI_BARU } from "@/lib/sesi";
 import { AreaLatihan } from "./AreaLatihan";
 import { Kartu } from "./Kartu";
+import { LayarIstirahat } from "./LayarIstirahat";
 import { PanelLatihan } from "./PanelLatihan";
 import { Tombol } from "./Tombol";
 import { usePercobaan } from "./usePercobaan";
@@ -25,12 +26,10 @@ function useSaatTabDisembunyikan(jalankan: () => void) {
   }, []);
 }
 
-function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
-  const { jangkauanCm, sparcAwal, sudutAwal } = kalibrasi;
+function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
   const [sesi, setSesi] = useState(SESI_BARU);
   const [dijeda, setDijeda] = useState(false);
-  const [selesai, setSelesai] = useState(false);
-  const { level, hasilBlok, semuaHasil, keputusan } = sesi;
+  const { level, hasilBlok, keputusan } = sesi;
 
   const catatHasil = (percobaan: PercobaanSelesai) => {
     const hasil = nilaiPercobaan(percobaan, sudutAwal);
@@ -45,29 +44,43 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
     ulangPercobaan();
     setDijeda(jeda);
   };
+  const lanjutBlok = () => {
+    setSesi(mulaiBlokBerikutnya);
+    gantiJeda(false);
+  };
   useSaatTabDisembunyikan(() => gantiJeda(true));
+
+  return { sesi, dijeda, gantiJeda, lanjutBlok, pemandanganRef, targetTampil, terimaSampel };
+}
+
+function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
+  const [selesai, setSelesai] = useState(false);
+  const { sesi, dijeda, gantiJeda, lanjutBlok, pemandanganRef, targetTampil, terimaSampel } =
+    useLatihan(kalibrasi);
 
   if (selesai) {
     return (
       <Kartu judul="Latihan selesai">
-        <p className="mb-5">Kamu menyelesaikan {semuaHasil.length} percobaan.</p>
+        <p className="mb-5">Kamu menyelesaikan {sesi.semuaHasil.length} percobaan.</p>
         <Tombol href="/">Kembali ke beranda</Tombol>
       </Kartu>
     );
   }
-  if (keputusan) {
+  if (sesi.keputusan) {
     return (
-      <Kartu judul="Waktunya istirahat">
-        <p className="mb-5">Delapan percobaan selesai. Istirahat dulu sebentar.</p>
-        <Tombol onClick={() => setSesi(mulaiBlokBerikutnya)}>Lanjut latihan</Tombol>
-      </Kartu>
+      <LayarIstirahat
+        level={sesi.level}
+        keputusan={sesi.keputusan}
+        onLanjut={lanjutBlok}
+        onSelesai={() => setSelesai(true)}
+      />
     );
   }
   return (
     <AreaLatihan pemandanganRef={pemandanganRef} onSampel={terimaSampel}>
       <PanelLatihan
         sesi={sesi}
-        sparcAwal={sparcAwal}
+        sparcAwal={kalibrasi.sparcAwal}
         targetTampil={targetTampil}
         dijeda={dijeda}
         onGantiJeda={() => gantiJeda(!dijeda)}
