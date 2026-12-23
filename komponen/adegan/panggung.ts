@@ -3,10 +3,14 @@ import {
   HemisphereLight,
   OrthographicCamera,
   PCFShadowMap,
+  Plane,
+  Raycaster,
   Scene,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
+import type { Titik } from "@/lib/posisi";
 
 /** Arah kamera dalam derajat. Azimut 0 dari belakang pengguna, 90 dari kanannya. */
 export type SudutPandang = {
@@ -77,6 +81,23 @@ export function buatPanggung(wadah: HTMLElement) {
     perender.render(adegan, kamera);
   };
 
+  /** Posisi piksel di dalam wadah, untuk menempelkan tulisan pada benda. */
+  const cariPiksel = (titik: Vector3): Titik => {
+    const { x, y } = titik.project(kamera);
+    return { x: ((x + 1) / 2) * wadah.clientWidth, y: ((1 - y) / 2) * wadah.clientHeight };
+  };
+
+  /** Titik di bidang mendatar setinggi ini yang sedang ditunjuk mouse atau jari. */
+  const cariTitikMendatar = ({ offsetX, offsetY }: PointerEvent, tinggiCm: number) => {
+    const arah = new Vector2(
+      (offsetX / wadah.clientWidth) * 2 - 1,
+      1 - (offsetY / wadah.clientHeight) * 2,
+    );
+    const sinar = new Raycaster();
+    sinar.setFromCamera(arah, kamera);
+    return sinar.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -tinggiCm), new Vector3());
+  };
+
   const sesuaikanUkuran = () => {
     perender.setPixelRatio(Math.min(window.devicePixelRatio, KERAPATAN_MAKS));
     perender.setSize(wadah.clientWidth, wadah.clientHeight, false);
@@ -87,5 +108,13 @@ export function buatPanggung(wadah: HTMLElement) {
     perender.domElement.remove();
   };
 
-  return { adegan, kamera, kanvas: perender.domElement, gambar, sesuaikanUkuran, bongkar };
+  return {
+    adegan,
+    kanvas: perender.domElement,
+    gambar,
+    cariPiksel,
+    cariTitikMendatar,
+    sesuaikanUkuran,
+    bongkar,
+  };
 }
