@@ -71,9 +71,9 @@ function buatLaptop(teksturLayar: Texture): Group {
 
 export function buatRuang(teksturLayar: Texture): Group {
   const ruang = new Group();
-  const lantai = buatBalok([176, 7, 164], "lantai", 3.4);
-  lantai.position.set(0, -3.5, -16);
-  const karpet = buatTabung(66, 0.8, "karpet");
+  const lantai = buatBalok([156, 7, 150], "lantai", 3.4);
+  lantai.position.set(0, -3.5, -15);
+  const karpet = buatTabung(60, 0.8, "karpet");
   karpet.position.set(0, 0.4, -8);
   ruang.add(lantai, karpet, buatMeja(), buatKursi(), buatLaptop(teksturLayar));
   return ruang;

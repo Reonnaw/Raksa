@@ -25,7 +25,7 @@ const BATAS_BAYANGAN_CM = 130;
 
 function buatCahaya() {
   const langit = new HemisphereLight("#ffffff", "#b9cbd7", 1.75);
-  const matahari = new DirectionalLight("#fff3e4", 1.9);
+  const matahari = new DirectionalLight("#fff8f0", 1.9);
   matahari.position.set(120, 210, 30);
   matahari.castShadow = true;
   matahari.shadow.mapSize.set(2048, 2048);
