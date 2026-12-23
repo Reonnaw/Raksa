@@ -1,15 +1,17 @@
-import { PERCOBAAN_PER_BLOK, periksaSyarat } from "@/lib/keputusan-level";
-import { pilihSaran } from "@/lib/saran";
+import {
+  PERCOBAAN_PER_BLOK,
+  periksaSyarat,
+  type HasilPercobaan,
+} from "@/lib/keputusan-level";
 import type { Sesi } from "@/lib/sesi";
 import { DaftarSyarat } from "./DaftarSyarat";
-import { Kartu } from "./Kartu";
-import { PesanStatus } from "./PesanStatus";
+import { IkonStatus } from "./IkonStatus";
+import { TanggaLevel } from "./TanggaLevel";
 import { Tombol } from "./Tombol";
 
 type PropsPanelLatihan = {
   sesi: Sesi;
   sparcAwal: number;
-  targetTampil: boolean;
   dijeda: boolean;
   badanCondong: boolean;
   onGantiBadanCondong: (condong: boolean) => void;
@@ -17,42 +19,63 @@ type PropsPanelLatihan = {
   onSelesai: () => void;
 };
 
-function pilihPetunjuk(dijeda: boolean, targetTampil: boolean): string {
-  if (dijeda) return "Latihan dijeda. Istirahat selama yang kamu perlu.";
-  if (targetTampil) return "Gerakkan perlahan ke lingkaran target.";
-  return "Kembali ke lingkaran bawah, lalu diam sebentar.";
+function pilihTanda(hasil: HasilPercobaan | undefined, sedangBerjalan: boolean) {
+  if (hasil?.berhasil) return { ikon: "baik", warna: "text-baik", teks: "tercapai" } as const;
+  if (hasil) return { ikon: "perhatian", warna: "text-perhatian", teks: "belum sampai" } as const;
+  if (sedangBerjalan) return { ikon: "sekarang", warna: "text-teks", teks: "sekarang" } as const;
+  return { ikon: "nanti", warna: "text-garis", teks: "nanti" } as const;
+}
+
+function UrutanPercobaan({ hasilBlok }: { hasilBlok: HasilPercobaan[] }) {
+  return (
+    <ol className="flex justify-between">
+      {Array.from({ length: PERCOBAAN_PER_BLOK }, (_, urutan) => {
+        const { ikon, warna, teks } = pilihTanda(hasilBlok[urutan], urutan === hasilBlok.length);
+        return (
+          <li key={urutan} className={warna}>
+            <IkonStatus jenis={ikon} />
+            <span className="sr-only">
+              Percobaan {urutan + 1}: {teks}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 export function PanelLatihan({
   sesi: { level, hasilBlok },
   sparcAwal,
-  targetTampil,
   dijeda,
   badanCondong,
   onGantiBadanCondong,
   onGantiJeda,
   onSelesai,
 }: PropsPanelLatihan) {
-  const hasilTerakhir = hasilBlok.at(-1);
-  const saran = hasilTerakhir ? pilihSaran(hasilTerakhir, sparcAwal) : null;
-
   return (
     <>
-      <Kartu judul={`Level ${level}`}>
-        <p className="mb-3 text-redup">
+      <div className="flex items-end justify-between gap-4">
+        <h2 className="text-4xl">Level {level}</h2>
+        <TanggaLevel level={level} />
+      </div>
+      <div>
+        <p className="mb-2">
           Percobaan {hasilBlok.length + 1} dari {PERCOBAAN_PER_BLOK}
         </p>
-        <p className="mb-5">{pilihPetunjuk(dijeda, targetTampil)}</p>
-        <DaftarSyarat syarat={hasilTerakhir ? periksaSyarat(hasilBlok, sparcAwal) : null} />
-      </Kartu>
-      {saran && <PesanStatus jenis={saran.jenis}>{saran.teks}</PesanStatus>}
-      <div className="flex flex-wrap gap-3">
+        <UrutanPercobaan hasilBlok={hasilBlok} />
+      </div>
+      <div className="border-t border-garis pt-5">
+        <h3 className="mb-3 font-bold">Syarat naik level</h3>
+        <DaftarSyarat syarat={hasilBlok.length > 0 ? periksaSyarat(hasilBlok, sparcAwal) : null} />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
         <Tombol onClick={onGantiJeda}>{dijeda ? "Lanjutkan" : "Jeda"}</Tombol>
         <Tombol ragam="kedua" onClick={onSelesai}>
           Selesai
         </Tombol>
       </div>
-      <label className="flex min-h-14 cursor-pointer items-center gap-3">
+      <label className="flex min-h-14 cursor-pointer items-center gap-3 border-t border-garis pt-3">
         <input
           type="checkbox"
           className="size-6 shrink-0 accent-aksen"

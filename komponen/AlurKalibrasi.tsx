@@ -5,7 +5,6 @@ import {
   catatGerakAwal,
   hitungKemajuanDuduk,
   JANGKAUAN_MAKS_CM,
-  JUMLAH_GERAK_AWAL,
   KALIBRASI_BARU,
   KUNCI_KALIBRASI,
   majukanKalibrasi,
@@ -16,58 +15,39 @@ import { buatAturanPercobaan, LEVEL_TERENDAH } from "@/lib/level";
 import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
 import type { SampelGerak } from "@/lib/profil-kecepatan";
+import { pilihPetunjukGerak, type Saran } from "@/lib/saran";
 import { AreaLatihan } from "./AreaLatihan";
-import { Kartu } from "./Kartu";
-import { PesanStatus } from "./PesanStatus";
+import { LangkahKalibrasi } from "./LangkahKalibrasi";
 import { Tombol } from "./Tombol";
 import { usePercobaan } from "./usePercobaan";
 
-type PropsPetunjuk = {
-  keadaan: KeadaanKalibrasi;
-  targetTampil: boolean;
-  tersimpan: boolean;
-};
-
-function PetunjukTahap({ keadaan, targetTampil, tersimpan }: PropsPetunjuk) {
+function pilihPetunjuk(
+  keadaan: KeadaanKalibrasi,
+  targetTampil: boolean,
+  tersimpan: boolean,
+): { petunjuk: string; saran: Saran | null } {
   switch (keadaan.tahap) {
     case "duduk":
-      return (
-        <Kartu judul="Langkah 1: duduk tegak">
-          <p>Duduk tegak. Diamkan kursor di lingkaran bawah.</p>
-        </Kartu>
-      );
+      return { petunjuk: "Duduk tegak. Diam di lingkaran bawah.", saran: null };
     case "jangkauan":
-      return (
-        <Kartu judul="Langkah 2: jangkauan nyaman">
-          <p>Jangkau ke depan sejauh yang nyaman. Lalu kembali ke lingkaran.</p>
-          {keadaan.terlaluPendek && (
-            <p className="mt-3">Coba sedikit lebih jauh jika masih nyaman.</p>
-          )}
-        </Kartu>
-      );
+      return {
+        petunjuk: "Jangkau sejauh yang nyaman, lalu kembali.",
+        saran: keadaan.terlaluPendek
+          ? { jenis: "perhatian", teks: "Coba sedikit lebih jauh jika masih nyaman." }
+          : null,
+      };
     case "gerak":
-      return (
-        <Kartu judul="Langkah 3: tiga gerak percobaan">
-          <p>
-            {targetTampil
-              ? "Gerakkan perlahan ke lingkaran target."
-              : "Diamkan kursor di lingkaran bawah sampai target muncul."}
-          </p>
-          <p className="mt-3 text-redup">
-            Gerak {keadaan.daftarSparc.length + 1} dari {JUMLAH_GERAK_AWAL}
-          </p>
-        </Kartu>
-      );
+      return { petunjuk: pilihPetunjukGerak(targetTampil), saran: null };
     case "selesai":
-      return tersimpan ? (
-        <PesanStatus jenis="baik">
-          Posisi awal tersimpan. Jangkauan nyaman {Math.round(keadaan.kalibrasi.jangkauanCm)} cm.
-        </PesanStatus>
-      ) : (
-        <PesanStatus jenis="perhatian">
-          Posisi awal belum tersimpan. Izinkan penyimpanan di peramban, lalu ulangi.
-        </PesanStatus>
-      );
+      return tersimpan
+        ? {
+            petunjuk: "Kamu siap berlatih.",
+            saran: { jenis: "baik", teks: "Posisi awal tersimpan." },
+          }
+        : {
+            petunjuk: "Posisi awal belum tersimpan.",
+            saran: { jenis: "perhatian", teks: "Izinkan penyimpanan di peramban, lalu ulangi." },
+          };
   }
 }
 
@@ -157,9 +137,14 @@ export function AlurKalibrasi() {
   } = useKalibrasi();
 
   return (
-    <AreaLatihan pemandanganRef={pemandanganRef} onSampel={teruskanSampel}>
-      <PetunjukTahap keadaan={keadaanTampil} targetTampil={targetTampil} tersimpan={tersimpan} />
-      <div className="flex flex-wrap gap-3">
+    <AreaLatihan
+      pemandanganRef={pemandanganRef}
+      onSampel={teruskanSampel}
+      {...pilihPetunjuk(keadaanTampil, targetTampil, tersimpan)}
+    >
+      <h1>Atur posisi awal</h1>
+      <LangkahKalibrasi keadaan={keadaanTampil} />
+      <div className="flex flex-wrap gap-3 border-t border-garis pt-6">
         {keadaanTampil.tahap === "selesai" && tersimpan && (
           <Tombol href="/latihan">Mulai latihan</Tombol>
         )}

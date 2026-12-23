@@ -6,6 +6,7 @@ import { buatAturanPercobaan } from "@/lib/level";
 import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
 import { hitungRingkasan, KUNCI_RINGKASAN } from "@/lib/ringkasan";
+import { pilihPetunjukGerak, pilihSaran } from "@/lib/saran";
 import { catatPercobaan, mulaiBlokBerikutnya, nilaiPercobaan, SESI_BARU } from "@/lib/sesi";
 import { AreaLatihan } from "./AreaLatihan";
 import { LayarIstirahat } from "./LayarIstirahat";
@@ -53,14 +54,23 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
   };
   useSaatTabDisembunyikan(() => gantiJeda(true));
 
-  return { sesi, dijeda, gantiJeda, lanjutBlok, pemandanganRef, targetTampil, terimaSampel };
+  const hasilTerakhir = hasilBlok.at(-1);
+  const area = {
+    pemandanganRef,
+    onSampel: terimaSampel,
+    petunjuk: dijeda
+      ? "Latihan dijeda. Istirahat selama yang kamu perlu."
+      : pilihPetunjukGerak(targetTampil),
+    saran:
+      hasilTerakhir && !targetTampil && !dijeda ? pilihSaran(hasilTerakhir, sparcAwal) : null,
+  };
+  return { sesi, dijeda, gantiJeda, lanjutBlok, area };
 }
 
 function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
   const [akhir, setAkhir] = useState<ComponentProps<typeof LayarSelesai> | null>(null);
   const [badanCondong, setBadanCondong] = useState(false);
-  const { sesi, dijeda, gantiJeda, lanjutBlok, pemandanganRef, targetTampil, terimaSampel } =
-    useLatihan(kalibrasi);
+  const { sesi, dijeda, gantiJeda, lanjutBlok, area } = useLatihan(kalibrasi);
 
   const akhiriLatihan = () => {
     const ringkasan = hitungRingkasan(sesi.semuaHasil, new Date());
@@ -79,15 +89,10 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
     );
   }
   return (
-    <AreaLatihan
-      pemandanganRef={pemandanganRef}
-      onSampel={terimaSampel}
-      badanCondong={badanCondong}
-    >
+    <AreaLatihan {...area} badanCondong={badanCondong}>
       <PanelLatihan
         sesi={sesi}
         sparcAwal={kalibrasi.sparcAwal}
-        targetTampil={targetTampil}
         dijeda={dijeda}
         badanCondong={badanCondong}
         onGantiBadanCondong={setBadanCondong}
@@ -105,7 +110,8 @@ export function SesiLatihan() {
   if (kalibrasi === null) {
     return (
       <>
-        <p>Posisi awal belum diatur. Atur dulu sebelum berlatih.</p>
+        <h2 className="text-3xl">Atur posisi awal dulu</h2>
+        <p>Target latihan mengikuti jangkauan nyamanmu, jadi perlu diukur sekali.</p>
         <Tombol href="/kalibrasi">Atur posisi awal</Tombol>
       </>
     );

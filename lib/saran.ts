@@ -56,3 +56,9 @@ export function jelaskanKeputusan(level: number, keputusan: KeputusanLevel): Sar
       : `Semua syarat terpenuhi. Kita naik ke level ${levelBerikutnya}.`;
   return { jenis: "baik", teks };
 }
+
+export function pilihPetunjukGerak(targetTampil: boolean): string {
+  return targetTampil
+    ? "Gerakkan perlahan ke lingkaran target."
+    : "Kembali ke lingkaran bawah, lalu diam sebentar.";
+}
