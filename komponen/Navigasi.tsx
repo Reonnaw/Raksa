@@ -16,9 +16,9 @@ export function Navigasi() {
     <header className="border-b border-garis bg-kartu">
       <nav
         aria-label="Menu utama"
-        className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4"
       >
-        <span className="pt-2 text-xl font-bold sm:pt-0">RAKSA</span>
+        <span className="w-full pt-2 text-2xl font-bold sm:w-auto sm:pt-0">RAKSA</span>
         <ul className="flex flex-wrap gap-x-5">
           {DAFTAR_HALAMAN.map(({ href, nama }) => {
             const aktif = jalurAktif === href;
