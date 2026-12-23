@@ -14,7 +14,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id">
       <body>
         <Navigasi />
-        <main className="mx-auto max-w-6xl space-y-5 px-4 py-6">{children}</main>
+        <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-8">{children}</main>
       </body>
     </html>
   );

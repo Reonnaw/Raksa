@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import logo from "@/app/icon.svg";
 
 const DAFTAR_HALAMAN = [
   { href: "/", nama: "Beranda" },
@@ -16,10 +18,15 @@ export function Navigasi() {
     <header className="border-b border-garis bg-kartu">
       <nav
         aria-label="Menu utama"
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-4 lg:px-8"
       >
-        <span className="w-full pt-2 text-2xl font-bold sm:w-auto sm:pt-0">RAKSA</span>
-        <ul className="flex flex-wrap gap-x-5">
+        <Link href="/" className="flex min-h-14 items-center gap-3 lg:min-h-18">
+          <Image src={logo} alt="RAKSA" loading="eager" className="size-10 lg:size-11" />
+          <span aria-hidden className="hidden text-2xl font-bold sm:inline">
+            RAKSA
+          </span>
+        </Link>
+        <ul className="flex flex-wrap gap-x-5 lg:gap-x-8">
           {DAFTAR_HALAMAN.map(({ href, nama }) => {
             const aktif = jalurAktif === href;
             return (
@@ -27,7 +34,7 @@ export function Navigasi() {
                 <Link
                   href={href}
                   aria-current={aktif ? "page" : undefined}
-                  className={`flex min-h-14 items-center border-b-4 ${
+                  className={`flex min-h-14 items-center border-b-4 lg:min-h-18 ${
                     aktif
                       ? "border-aksen font-bold text-aksen"
                       : "border-transparent text-teks hover:border-garis"

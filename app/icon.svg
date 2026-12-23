@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>RAKSA</title>
+  <rect width="64" height="64" rx="14" fill="#1f384b"/>
+  <g transform="translate(6.6 5) scale(.8)" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 55 56 39 46 14" stroke="#9db8c8"/>
+    <path d="M32 55A22 22 0 0 1 18 14" stroke="#fbfdfe"/>
+    <circle cx="56" cy="39" r="2.4" fill="#1f384b"/>
+    <circle cx="32" cy="27" r="9.5" fill="#ecd2a0"/>
+  </g>
+</svg>
