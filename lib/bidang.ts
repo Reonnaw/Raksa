@@ -32,3 +32,15 @@ export function ubahKeCm(piksel: Titik, lebarPiksel: number): Titik {
 
 /** Setengah lebar kipas jangkauan, diukur dari arah lurus ke depan. */
 export const LUAS_KIPAS_RADIAN = (55 * Math.PI) / 180;
+
+/** Titik di luar kipas ditarik ke tepi kipas yang terdekat arahnya. */
+export function tarikKeKipas(titik: Titik, pusat: Titik, jangkauanCm: number): Titik {
+  const arah = Math.atan2(titik.x - pusat.x, titik.y - pusat.y);
+  const arahDalamKipas = Math.min(LUAS_KIPAS_RADIAN, Math.max(-LUAS_KIPAS_RADIAN, arah));
+  const jarak = Math.min(jangkauanCm, Math.hypot(titik.x - pusat.x, titik.y - pusat.y));
+
+  return {
+    x: pusat.x + jarak * Math.sin(arahDalamKipas),
+    y: pusat.y + jarak * Math.cos(arahDalamKipas),
+  };
+}

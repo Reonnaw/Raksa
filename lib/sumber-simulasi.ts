@@ -2,8 +2,8 @@ import { ubahKeCm } from "./bidang";
 import type { Titik } from "./posisi";
 import type { SampelGerak } from "./profil-kecepatan";
 
-const SUDUT_DUDUK_TEGAK_DERAJAT = 0;
-const SUDUT_BADAN_CONDONG_DERAJAT = 20;
+export const SUDUT_DUDUK_TEGAK_DERAJAT = 0;
+export const SUDUT_BADAN_CONDONG_DERAJAT = 20;
 
 /**
  * Mengirim posisi mouse atau sentuhan sebagai sampel gerak pada tiap bingkai layar.

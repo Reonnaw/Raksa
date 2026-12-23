@@ -1,6 +1,6 @@
 import type { SampelGerak } from "./profil-kecepatan";
 
-const BATAS_CONDONG_DERAJAT = 12;
+export const BATAS_CONDONG_DERAJAT = 12;
 
 /**
  * Bagian sampel (0 sampai 1) saat badan menyimpang dari sudut duduk awal.
