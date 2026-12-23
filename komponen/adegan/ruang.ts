@@ -1,4 +1,4 @@
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Texture } from "three";
+import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type Texture } from "three";
 import { buatBalok, buatTabung } from "./benda";
 
 export const TINGGI_MEJA_CM = 72;
@@ -13,7 +13,9 @@ const KAKI_MEJA = [
 export const TINGGI_KURSI_CM = 44;
 export const LEBAR_LAYAR_CM = 38;
 export const TINGGI_LAYAR_CM = 24;
-const LETAK_LAPTOP = { x: 2, z: -44, putar: 0.35 };
+/** Letak engsel layar. */
+export const LETAK_LAPTOP = new Vector3(2, TINGGI_MEJA_CM, -58);
+const PUTARAN_LAPTOP_RADIAN = 0.35;
 const RADIAN_LAYAR_REBAH = 0.2;
 
 function buatMeja(): Group {
@@ -64,8 +66,8 @@ function buatLaptop(teksturLayar: Texture): Group {
   tutup.rotation.x = -RADIAN_LAYAR_REBAH;
 
   laptop.add(papanKetik, tutsHuruf, tutup);
-  laptop.position.set(LETAK_LAPTOP.x, TINGGI_MEJA_CM, LETAK_LAPTOP.z - 14);
-  laptop.rotation.y = LETAK_LAPTOP.putar;
+  laptop.position.copy(LETAK_LAPTOP);
+  laptop.rotation.y = PUTARAN_LAPTOP_RADIAN;
   return laptop;
 }
 
