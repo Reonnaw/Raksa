@@ -1,19 +1,16 @@
 import { Group, Mesh, SphereGeometry, Vector3 } from "three";
 import { ambilBahan, buatBalok, buatBola, buatKapsul } from "./benda";
-import { buatLengan, rentangkan } from "./lengan";
-import { TINGGI_KURSI_CM, TINGGI_MEJA_CM } from "./ruang";
+import { buatLengan, rentangkan, type SisiBadan } from "./lengan";
+import { LETAK_KURSI_CM, TINGGI_KURSI_CM, TINGGI_MEJA_CM } from "./ruang";
 import { buatTanganMenggenggam, buatTanganRebah } from "./tangan";
 
-const PINGGUL = new Vector3(0, TINGGI_KURSI_CM + 8, 20);
+const PINGGUL = new Vector3(0, TINGGI_KURSI_CM + 8, LETAK_KURSI_CM - 4);
 /** Diukur dari pinggul, jadi ikut bergerak saat badan condong. */
 const BAHU_KANAN = new Vector3(17, 40, 0);
 const BAHU_KIRI = new Vector3(-17, 40, 0);
 const TANGAN_KIRI = new Vector3(-43, TINGGI_MEJA_CM + 1.5, -5);
-/** Siku jatuh ke bawah dan sedikit ke luar badan. */
-const ARAH_SIKU_KANAN = new Vector3(0.75, -1, 0.35);
-const ARAH_SIKU_KIRI = new Vector3(-0.75, -1, 0.35);
 
-function buatKaki(sisi: 1 | -1): Mesh[] {
+function buatKaki(sisi: SisiBadan): Mesh[] {
   const pangkal = new Vector3(sisi * 9, PINGGUL.y - 1, PINGGUL.z - 4);
   const lutut = new Vector3(sisi * 11, PINGGUL.y - 2, PINGGUL.z - 38);
   const tumit = new Vector3(sisi * 11, 7, PINGGUL.z - 36);
@@ -69,6 +66,7 @@ function buatBadan() {
   const badan = new Group();
   badan.position.copy(PINGGUL);
   const dada = buatBalok([33, 44, 21], "baju", 9.5);
+  dada.name = "dada";
   dada.position.y = 22;
   const leher = buatKapsul(4.6, 6, "kulit");
   leher.position.y = 47;
@@ -87,8 +85,8 @@ function buatBadan() {
 export function buatOrang() {
   const orang = new Group();
   const { badan, sensorBadan } = buatBadan();
-  const kanan = buatLengan(ARAH_SIKU_KANAN, buatTanganMenggenggam());
-  const kiri = buatLengan(ARAH_SIKU_KIRI, buatTanganRebah());
+  const kanan = buatLengan("lengan kanan", 1, buatTanganMenggenggam());
+  const kiri = buatLengan("lengan kiri", -1, buatTanganRebah());
   orang.add(badan, kanan.lengan, kiri.lengan, ...buatKaki(1), ...buatKaki(-1));
 
   /** Sudut badan dalam derajat. Positif berarti condong ke meja. */

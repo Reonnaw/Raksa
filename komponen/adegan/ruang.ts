@@ -11,6 +11,8 @@ const KAKI_MEJA = [
 ] as const;
 
 export const TINGGI_KURSI_CM = 44;
+/** Cukup mundur supaya badan yang condong tidak menyentuh alat. */
+export const LETAK_KURSI_CM = 33;
 export const LEBAR_LAYAR_CM = 38;
 export const TINGGI_LAYAR_CM = 24;
 /** Letak engsel layar. */
@@ -18,7 +20,7 @@ export const LETAK_LAPTOP = new Vector3(2, TINGGI_MEJA_CM, -58);
 const PUTARAN_LAPTOP_RADIAN = 0.35;
 const RADIAN_LAYAR_REBAH = 0.2;
 
-function buatMeja(): Group {
+export function buatMeja(): Group {
   const meja = new Group();
   const daun = buatBalok([118, TEBAL_MEJA_CM, 78], "kayu", 1.8);
   daun.position.set(0, TINGGI_MEJA_CM - TEBAL_MEJA_CM / 2, -33);
@@ -36,11 +38,11 @@ function buatMeja(): Group {
 function buatKursi(): Group {
   const kursi = new Group();
   const dudukan = buatBalok([44, 5, 40], "gelap", 2.4);
-  dudukan.position.set(0, TINGGI_KURSI_CM - 2.5, 24);
+  dudukan.position.set(0, TINGGI_KURSI_CM - 2.5, LETAK_KURSI_CM);
   const tiang = buatTabung(3, TINGGI_KURSI_CM - 5, "logam");
-  tiang.position.set(0, (TINGGI_KURSI_CM - 5) / 2, 24);
+  tiang.position.set(0, (TINGGI_KURSI_CM - 5) / 2, LETAK_KURSI_CM);
   const alas = buatTabung(19, 3, "gelap");
-  alas.position.set(0, 1.5, 24);
+  alas.position.set(0, 1.5, LETAK_KURSI_CM);
   kursi.add(dudukan, tiang, alas);
   return kursi;
 }
