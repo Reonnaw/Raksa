@@ -71,6 +71,13 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
   const [akhir, setAkhir] = useState<ComponentProps<typeof LayarSelesai> | null>(null);
   const [badanCondong, setBadanCondong] = useState(false);
   const { sesi, dijeda, gantiJeda, lanjutBlok, area } = useLatihan(kalibrasi);
+  const sedangIstirahat = sesi.keputusan !== null;
+  const sudahSelesai = akhir !== null;
+
+  // Di HP, posisi geser layar sebelumnya bisa menyembunyikan judul layar yang baru.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [sedangIstirahat, sudahSelesai]);
 
   const akhiriLatihan = () => {
     const ringkasan = hitungRingkasan(sesi.semuaHasil, new Date());
