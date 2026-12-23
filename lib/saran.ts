@@ -37,24 +37,28 @@ function jelaskanLevelDitahan({ mulus, tegak }: SyaratLevel): string {
   return "Sebagian gerak tidak terbaca. Kita ulangi di level yang sama.";
 }
 
-export function jelaskanKeputusan(level: number, keputusan: KeputusanLevel): Saran {
-  const { arah, levelBerikutnya, syarat } = keputusan;
+export function tulisJudulKeputusan(level: number, { levelBerikutnya }: KeputusanLevel): string {
+  if (levelBerikutnya > level) return `Naik ke level ${levelBerikutnya}`;
+  if (levelBerikutnya < level) return `Turun ke level ${levelBerikutnya}`;
+  return `Tetap di level ${level}`;
+}
 
-  if (arah === "tahan") {
-    return { jenis: "perhatian", teks: `Target tercapai. ${jelaskanLevelDitahan(syarat)}` };
+export function jelaskanKeputusan(level: number, keputusan: KeputusanLevel): string {
+  const { arah, levelBerikutnya, syarat } = keputusan;
+  const levelBerubah = levelBerikutnya !== level;
+
+  switch (arah) {
+    case "naik":
+      return levelBerubah
+        ? "Semua syarat terpenuhi. Target berikutnya sedikit lebih kecil."
+        : "Semua syarat terpenuhi. Kamu sudah di level tertinggi.";
+    case "tahan":
+      return `Target tercapai. ${jelaskanLevelDitahan(syarat)}`;
+    case "turun":
+      return levelBerubah
+        ? "Tidak apa-apa. Target berikutnya kita buat lebih besar."
+        : "Tidak apa-apa. Kita ulangi dengan santai.";
   }
-  if (arah === "turun") {
-    const teks =
-      levelBerikutnya === level
-        ? `Tidak apa-apa. Kita ulangi level ${level} dengan santai.`
-        : `Tidak apa-apa. Kita coba target yang lebih besar di level ${levelBerikutnya}.`;
-    return { jenis: "perhatian", teks };
-  }
-  const teks =
-    levelBerikutnya === level
-      ? "Semua syarat terpenuhi. Kamu sudah di level tertinggi."
-      : `Semua syarat terpenuhi. Kita naik ke level ${levelBerikutnya}.`;
-  return { jenis: "baik", teks };
 }
 
 export function pilihPetunjukGerak(targetTampil: boolean): string {

@@ -57,7 +57,7 @@ export function PanelLatihan({
     <>
       <div className="flex items-end justify-between gap-4">
         <h2 className="text-4xl">Level {level}</h2>
-        <TanggaLevel level={level} />
+        <TanggaLevel level={level} className="h-14 shrink-0" />
       </div>
       <div>
         <p className="mb-2">

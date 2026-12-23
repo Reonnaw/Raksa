@@ -1,8 +1,7 @@
 import type { KeputusanLevel } from "@/lib/keputusan-level";
-import { jelaskanKeputusan } from "@/lib/saran";
+import { jelaskanKeputusan, tulisJudulKeputusan } from "@/lib/saran";
 import { DaftarSyarat } from "./DaftarSyarat";
-import { Kartu } from "./Kartu";
-import { PesanStatus } from "./PesanStatus";
+import { TanggaLevel } from "./TanggaLevel";
 import { Tombol } from "./Tombol";
 
 type PropsLayarIstirahat = {
@@ -13,21 +12,27 @@ type PropsLayarIstirahat = {
 };
 
 export function LayarIstirahat({ level, keputusan, onLanjut, onSelesai }: PropsLayarIstirahat) {
-  const { jenis, teks } = jelaskanKeputusan(level, keputusan);
-
   return (
-    <>
-      <PesanStatus jenis={jenis}>{teks}</PesanStatus>
-      <Kartu judul="Waktunya istirahat">
-        <p className="mb-5">Istirahat dulu. Lanjutkan saat sudah siap.</p>
-        <DaftarSyarat syarat={keputusan.syarat} />
-      </Kartu>
-      <div className="flex flex-wrap gap-3">
-        <Tombol onClick={onLanjut}>Lanjut latihan</Tombol>
-        <Tombol ragam="kedua" onClick={onSelesai}>
-          Selesai
-        </Tombol>
+    <section className="grid gap-8 rounded-besar border border-garis bg-kartu p-6 lg:grid-cols-[3fr_2fr] lg:gap-14 lg:p-12">
+      <div>
+        <h2 className="mb-4 text-4xl lg:text-5xl">{tulisJudulKeputusan(level, keputusan)}</h2>
+        <p className="mb-8 max-w-[32ch] text-xl">{jelaskanKeputusan(level, keputusan)}</p>
+        <p className="mb-4">Istirahat dulu. Lanjutkan saat sudah siap.</p>
+        <div className="flex flex-wrap gap-3">
+          <Tombol onClick={onLanjut}>Lanjut latihan</Tombol>
+          <Tombol ragam="kedua" onClick={onSelesai}>
+            Selesai
+          </Tombol>
+        </div>
       </div>
-    </>
+      <div className="space-y-6">
+        <TanggaLevel
+          level={keputusan.levelBerikutnya}
+          levelSebelumnya={level}
+          className="w-full"
+        />
+        <DaftarSyarat syarat={keputusan.syarat} />
+      </div>
+    </section>
   );
 }

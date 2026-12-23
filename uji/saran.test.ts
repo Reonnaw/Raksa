@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { putuskanLevel, type HasilPercobaan } from "../lib/keputusan-level";
-import { jelaskanKeputusan, pilihSaran } from "../lib/saran";
+import { jelaskanKeputusan, pilihSaran, tulisJudulKeputusan } from "../lib/saran";
 import { buatBlokContoh, buatHasilContoh, SPARC_AWAL_CONTOH } from "./hasil-contoh";
 
 const saranUntuk = (ganti: Partial<HasilPercobaan>) =>
@@ -25,23 +25,40 @@ describe("pilihSaran", () => {
   });
 });
 
-describe("jelaskanKeputusan", () => {
-  const jelaskan = (level: number, hasil: HasilPercobaan[]) =>
-    jelaskanKeputusan(level, putuskanLevel(level, hasil, SPARC_AWAL_CONTOH)).teks;
+describe("keputusan level", () => {
+  const putuskan = (level: number, hasil: HasilPercobaan[]) => {
+    const keputusan = putuskanLevel(level, hasil, SPARC_AWAL_CONTOH);
+    return {
+      judul: tulisJudulKeputusan(level, keputusan),
+      penjelasan: jelaskanKeputusan(level, keputusan),
+    };
+  };
 
-  it("menyebut level tujuan saat naik dan turun", () => {
-    expect(jelaskan(3, buatBlokContoh(8))).toContain("naik ke level 4");
-    expect(jelaskan(3, buatBlokContoh(2))).toContain("di level 2");
+  it("menyebut level tujuan dan perubahan target", () => {
+    const naik = putuskan(3, buatBlokContoh(8));
+    expect(naik.judul).toBe("Naik ke level 4");
+    expect(naik.penjelasan).toContain("lebih kecil");
+
+    const turun = putuskan(3, buatBlokContoh(2));
+    expect(turun.judul).toBe("Turun ke level 2");
+    expect(turun.penjelasan).toContain("lebih besar");
   });
 
   it("tidak menjanjikan level baru di ujung bawah dan atas", () => {
-    expect(jelaskan(1, buatBlokContoh(2))).toContain("ulangi level 1");
-    expect(jelaskan(10, buatBlokContoh(8))).toContain("level tertinggi");
+    const terbawah = putuskan(1, buatBlokContoh(2));
+    expect(terbawah.judul).toBe("Tetap di level 1");
+    expect(terbawah.penjelasan).toContain("Kita ulangi");
+
+    const teratas = putuskan(10, buatBlokContoh(8));
+    expect(teratas.judul).toBe("Tetap di level 10");
+    expect(teratas.penjelasan).toContain("level tertinggi");
   });
 
   it("menyebut syarat yang membuat level ditahan", () => {
-    expect(jelaskan(3, buatBlokContoh(8, { indeksKompensasi: 1 }))).toContain("badan tegak.");
-    expect(jelaskan(3, buatBlokContoh(8, { sparc: -4 }))).toContain("gerak lebih halus");
-    expect(jelaskan(3, buatBlokContoh(8, { sparc: null }))).toContain("tidak terbaca");
+    const jelaskan = (ganti: Partial<HasilPercobaan>) =>
+      putuskan(3, buatBlokContoh(8, ganti)).penjelasan;
+    expect(jelaskan({ indeksKompensasi: 1 })).toContain("badan tegak.");
+    expect(jelaskan({ sparc: -4 })).toContain("gerak lebih halus");
+    expect(jelaskan({ sparc: null })).toContain("tidak terbaca");
   });
 });

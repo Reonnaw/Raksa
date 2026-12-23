@@ -11,9 +11,10 @@ type PropsTanggaLevel = {
   level: number;
   /** Diisi saat level baru saja berubah, supaya anak tangga yang baru terlihat beda. */
   levelSebelumnya?: number;
+  className: string;
 };
 
-export function TanggaLevel({ level, levelSebelumnya = level }: PropsTanggaLevel) {
+export function TanggaLevel({ level, levelSebelumnya = level, className }: PropsTanggaLevel) {
   const pilihWarna = (anakTangga: number) => {
     if (anakTangga > level) return "fill-garis";
     return anakTangga > levelSebelumnya ? "fill-baik" : "fill-teks";
@@ -24,7 +25,7 @@ export function TanggaLevel({ level, levelSebelumnya = level }: PropsTanggaLevel
       role="img"
       aria-label={`Level ${level} dari ${LEVEL_TERTINGGI}`}
       viewBox={`0 0 ${LEBAR} ${TINGGI}`}
-      className="h-14 w-auto shrink-0"
+      className={className}
     >
       {Array.from({ length: LEVEL_TERTINGGI }, (_, urutan) => {
         const tinggi = TINGGI_TERENDAH + urutan * TAMBAHAN_TINGGI;
