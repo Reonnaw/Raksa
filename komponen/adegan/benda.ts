@@ -18,7 +18,7 @@ const WARNA_BENDA = {
   logam: "#b9c9d4",
   terang: "#f4f8fa",
   kulit: "#c68e68",
-  rambut: "#d3dade",
+  rambut: "#b7c0c6",
   baju: "#3b7196",
   celana: "#33495a",
 } as const;
@@ -27,7 +27,7 @@ export type NamaBahan = keyof typeof WARNA_BENDA;
 
 const daftarBahan = new Map<NamaBahan, MeshStandardMaterial>();
 
-function ambilBahan(nama: NamaBahan): MeshStandardMaterial {
+export function ambilBahan(nama: NamaBahan): MeshStandardMaterial {
   const tersedia = daftarBahan.get(nama);
   if (tersedia) return tersedia;
 
