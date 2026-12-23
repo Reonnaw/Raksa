@@ -1,23 +1,17 @@
-import { hitungPikselPerCm, LEBAR_BIDANG_CM, TINGGI_BIDANG_CM, ubahKePiksel } from "@/lib/bidang";
+import {
+  hitungPikselPerCm,
+  LEBAR_BIDANG_CM,
+  LUAS_KIPAS_RADIAN,
+  TINGGI_BIDANG_CM,
+  ubahKePiksel,
+} from "@/lib/bidang";
 import { TITIK_AWAL_CM } from "@/lib/level";
 import { RADIUS_TITIK_AWAL_CM } from "@/lib/percobaan";
 import type { Titik } from "@/lib/posisi";
-
-type Lingkaran = { pusat: Titik; radiusCm: number };
-
-export type Pemandangan = {
-  /** Digambar sebagai kipas dari titik awal. null jika belum diukur. */
-  jangkauanCm: number | null;
-  target: Lingkaran | null;
-  /** Target sebelumnya, tetap tampil sampai target baru muncul. */
-  hasil: (Lingkaran & { berhasil: boolean }) | null;
-  jejak: Titik[];
-  kursor: Titik | null;
-  /** 0 sampai 1, lama tangan bertahan di lingkaran yang sedang dituju. */
-  kemajuan: number;
-};
+import type { Lingkaran, Pemandangan } from "./pemandangan";
 
 const NAMA_WARNA = [
+  "latar",
   "kartu",
   "lembut",
   "garis",
@@ -29,6 +23,8 @@ const NAMA_WARNA = [
   "target-tepi",
   "baik",
   "baik-latar",
+  "perhatian",
+  "perhatian-latar",
 ] as const;
 
 export type WarnaBidang = Record<(typeof NAMA_WARNA)[number], string>;
@@ -37,12 +33,11 @@ const RADIUS_KURSOR_PIKSEL = 11;
 const TEBAL_JEJAK_PIKSEL = 5;
 const TEBAL_KEMAJUAN_PIKSEL = 6;
 const SELANG_BUSUR_CM = 10;
-const LUAS_KIPAS_RADIAN = (55 * Math.PI) / 180;
 const ATAS_RADIAN = -Math.PI / 2;
 const HURUF_LABEL = '15px "Atkinson Hyperlegible", sans-serif';
 
-export function bacaWarnaBidang(kanvas: HTMLCanvasElement): WarnaBidang {
-  const gaya = getComputedStyle(kanvas);
+export function bacaWarnaBidang(elemen: HTMLElement): WarnaBidang {
+  const gaya = getComputedStyle(elemen);
   return Object.fromEntries(
     NAMA_WARNA.map((nama) => [nama, gaya.getPropertyValue(`--color-${nama}`).trim()]),
   ) as WarnaBidang;
@@ -66,8 +61,8 @@ export function gambarBidang(
   ctx: CanvasRenderingContext2D,
   { jangkauanCm, target, hasil, jejak, kursor, kemajuan }: Pemandangan,
   warna: WarnaBidang,
+  lebar = ctx.canvas.clientWidth,
 ) {
-  const lebar = ctx.canvas.clientWidth;
   const pikselPerCm = hitungPikselPerCm(lebar);
   const titikAwal = { pusat: TITIK_AWAL_CM, radiusCm: RADIUS_TITIK_AWAL_CM };
 

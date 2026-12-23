@@ -4,8 +4,9 @@ import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } fro
 import type { SampelGerak } from "@/lib/profil-kecepatan";
 import type { Saran } from "@/lib/saran";
 import { mulaiSumberSimulasi } from "@/lib/sumber-simulasi";
-import { bacaWarnaBidang, gambarBidang, type Pemandangan } from "./gambarBidang";
+import { bacaWarnaBidang, gambarBidang } from "./gambarBidang";
 import { IkonStatus } from "./IkonStatus";
+import type { Pemandangan } from "./pemandangan";
 
 type PropsAreaLatihan = {
   /** Diubah lewat ref supaya gerakan tidak memicu render React. */

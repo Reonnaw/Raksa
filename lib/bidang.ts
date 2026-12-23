@@ -29,3 +29,6 @@ export function ubahKeCm(piksel: Titik, lebarPiksel: number): Titik {
     y: Math.min(Y_MAKS_CM, Math.max(Y_MIN_CM, y)),
   };
 }
+
+/** Setengah lebar kipas jangkauan, diukur dari arah lurus ke depan. */
+export const LUAS_KIPAS_RADIAN = (55 * Math.PI) / 180;
