@@ -53,12 +53,12 @@ function BagianBerhasil({ jumlahBerhasil, jumlahPercobaan }: Ringkasan) {
 
   return (
     <div>
-      <p className="text-6xl leading-none font-bold">{tulisAngka(persen, "%", 0)}</p>
-      <p className="mt-3 text-xl">
+      <p className="text-7xl leading-none font-bold lg:text-8xl">{tulisAngka(persen, "%", 0)}</p>
+      <p className="mt-4 text-xl">
         {jumlahBerhasil} dari {jumlahPercobaan} target tercapai
       </p>
-      <div aria-hidden="true" className="mt-5 h-4 bg-garis">
-        <div className="h-full bg-baik" style={{ width: `${persen}%` }} />
+      <div aria-hidden="true" className="mt-5 h-3 bg-redup">
+        <div className="h-full bg-kartu" style={{ width: `${persen}%` }} />
       </div>
     </div>
   );
@@ -71,28 +71,27 @@ export function RingkasanLatihan({ judul, ringkasan }: { judul: string; ringkasa
   });
 
   return (
-    <section className="rounded-besar border border-garis bg-kartu p-6 lg:p-10">
-      <h2 className="text-2xl">{judul}</h2>
-      <p className="mb-8 text-redup">
-        {waktuSelesai}. Data {ringkasan.sumber}, bukan dari alat.
-      </p>
-      <div className="grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-14">
+    <section className="overflow-hidden rounded-besar border border-garis bg-kartu lg:grid lg:grid-cols-[2fr_3fr]">
+      <div className="flex flex-col justify-between gap-10 bg-teks p-6 text-kartu lg:p-10">
+        <div>
+          <h2 className="text-2xl">{judul}</h2>
+          <p className="text-garis">
+            {waktuSelesai}. Data {ringkasan.sumber}, bukan dari alat.
+          </p>
+        </div>
         <BagianBerhasil {...ringkasan} />
-        <dl>
-          {susunBaris(ringkasan).map(({ nama, arti, nilai }) => (
-            <div
-              key={nama}
-              className="flex items-center justify-between gap-5 border-t border-garis py-3"
-            >
-              <dt>
-                <span className="block font-bold">{nama}</span>
-                <span className="block leading-snug text-redup">{arti}</span>
-              </dt>
-              <dd className="shrink-0 text-2xl font-bold">{nilai}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
+      <dl className="divide-y divide-garis px-6 py-2 lg:px-10 lg:py-5">
+        {susunBaris(ringkasan).map(({ nama, arti, nilai }) => (
+          <div key={nama} className="flex items-center justify-between gap-5 py-4">
+            <dt>
+              <span className="block font-bold">{nama}</span>
+              <span className="block leading-snug text-redup">{arti}</span>
+            </dt>
+            <dd className="shrink-0 text-2xl font-bold">{nilai}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
