@@ -65,6 +65,7 @@ export function buatLayarLaptop(warna: WarnaBidang) {
     ctx.fillRect(0, 0, LEBAR_PIKSEL, TINGGI_PIKSEL);
     ctx.fillStyle = warna.kartu;
     ctx.fillRect(0, 0, LEBAR_PIKSEL, TINGGI_MENU);
+    ctx.fillStyle = warna.lembut;
     ctx.fillRect(...letakBidang);
     tulis(ctx, "RAKSA", { x: JARAK_TEPI, y: 58, ukuran: 42, isi: warna.teks });
 

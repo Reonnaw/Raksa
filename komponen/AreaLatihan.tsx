@@ -24,13 +24,15 @@ function PapanPetunjuk({ petunjuk, saran }: Pick<PropsAreaLatihan, "petunjuk" | 
   return (
     <div
       role="status"
-      className="flex min-h-32 flex-col justify-center gap-1 border-b border-garis px-5 lg:min-h-22"
+      className="flex min-h-38 flex-col justify-center gap-2 bg-teks p-4 text-kartu lg:min-h-24 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-6 lg:py-3"
     >
-      <p className="text-xl leading-snug font-bold">{petunjuk}</p>
+      <p className="text-xl leading-snug font-bold lg:text-2xl">{petunjuk}</p>
       {saran && (
         <p
-          className={`flex items-start gap-2 leading-snug ${
-            saran.jenis === "baik" ? "text-baik" : "text-perhatian"
+          className={`flex items-start gap-2 rounded-sedang px-3 py-2 leading-snug lg:max-w-[17rem] ${
+            saran.jenis === "baik"
+              ? "bg-baik-latar text-baik"
+              : "bg-perhatian-latar text-perhatian"
           }`}
         >
           <IkonStatus jenis={saran.jenis} />
@@ -79,7 +81,7 @@ export function AreaLatihan({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
-      <div className="shrink-0 overflow-hidden rounded-besar border border-garis bg-kartu lg:w-[min(100%-21rem,(100dvh-12.5rem)*4/3)]">
+      <div className="shrink-0 overflow-hidden rounded-besar bg-lembut lg:w-[min(100%-22rem,(100dvh-13.75rem)*4/3)]">
         <PapanPetunjuk petunjuk={petunjuk} saran={saran} />
         <canvas
           ref={kanvasRef}
@@ -88,7 +90,9 @@ export function AreaLatihan({
           className="aspect-4/3 w-full cursor-none touch-none"
         />
       </div>
-      <div className="min-w-0 flex-1 space-y-6">{children}</div>
+      <div className="@container min-w-0 flex-1 space-y-6 rounded-besar border border-garis bg-kartu p-5 lg:p-6">
+        {children}
+      </div>
     </div>
   );
 }

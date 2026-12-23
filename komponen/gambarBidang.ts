@@ -86,7 +86,7 @@ export function gambarBidang(
   ctx.lineJoin = "round";
 
   if (jangkauanCm !== null) gambarKipas(ctx, jangkauanCm, lebar, warna);
-  gambarLingkaran(titikAwal, { isi: warna.kartu, tepi: warna.tepi, tebal: 3 });
+  gambarLingkaran(titikAwal, { isi: warna.lembut, tepi: warna.tepi, tebal: 3 });
   if (hasil) {
     gambarLingkaran(
       hasil,
@@ -125,7 +125,7 @@ function gambarKipas(
   ctx.moveTo(x, y);
   ctx.arc(x, y, jangkauanCm * pikselPerCm, kiri, kanan);
   ctx.closePath();
-  ctx.fillStyle = warna.lembut;
+  ctx.fillStyle = warna.kartu;
   ctx.fill();
 
   ctx.font = HURUF_LABEL;

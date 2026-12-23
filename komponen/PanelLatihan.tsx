@@ -6,6 +6,7 @@ import {
 import type { Sesi } from "@/lib/sesi";
 import { DaftarSyarat } from "./DaftarSyarat";
 import { IkonStatus } from "./IkonStatus";
+import { SosokBadan } from "./SosokBadan";
 import { TanggaLevel } from "./TanggaLevel";
 import { Tombol } from "./Tombol";
 
@@ -54,36 +55,39 @@ export function PanelLatihan({
   onSelesai,
 }: PropsPanelLatihan) {
   return (
-    <>
-      <div className="flex items-end justify-between gap-4">
-        <h2 className="text-4xl">Level {level}</h2>
-        <TanggaLevel level={level} className="h-14 shrink-0" />
+    <div className="grid gap-6 @lg:grid-cols-2 @lg:gap-10">
+      <div className="space-y-6">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-4xl leading-none whitespace-nowrap">Level {level}</h2>
+          <TanggaLevel level={level} className="h-12 min-w-0" />
+        </div>
+        <div>
+          <p className="mb-2">
+            Percobaan {hasilBlok.length + 1} dari {PERCOBAAN_PER_BLOK}
+          </p>
+          <UrutanPercobaan hasilBlok={hasilBlok} />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Tombol onClick={onGantiJeda}>{dijeda ? "Lanjutkan" : "Jeda"}</Tombol>
+          <Tombol ragam="kedua" onClick={onSelesai}>
+            Selesai
+          </Tombol>
+        </div>
       </div>
-      <div>
-        <p className="mb-2">
-          Percobaan {hasilBlok.length + 1} dari {PERCOBAAN_PER_BLOK}
-        </p>
-        <UrutanPercobaan hasilBlok={hasilBlok} />
-      </div>
-      <div className="border-t border-garis pt-5">
+      <div className="space-y-5">
         <h3 className="mb-3 font-bold">Syarat naik level</h3>
         <DaftarSyarat syarat={hasilBlok.length > 0 ? periksaSyarat(hasilBlok, sparcAwal) : null} />
+        <label className="flex cursor-pointer items-center gap-4 border-t border-garis pt-5">
+          <SosokBadan condong={badanCondong} />
+          <span className="flex-1 leading-snug">Simulasikan badan condong</span>
+          <input
+            type="checkbox"
+            className="size-7 shrink-0 accent-aksen"
+            checked={badanCondong}
+            onChange={(peristiwa) => onGantiBadanCondong(peristiwa.target.checked)}
+          />
+        </label>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Tombol onClick={onGantiJeda}>{dijeda ? "Lanjutkan" : "Jeda"}</Tombol>
-        <Tombol ragam="kedua" onClick={onSelesai}>
-          Selesai
-        </Tombol>
-      </div>
-      <label className="flex min-h-14 cursor-pointer items-center gap-3 border-t border-garis pt-3">
-        <input
-          type="checkbox"
-          className="size-6 shrink-0 accent-aksen"
-          checked={badanCondong}
-          onChange={(peristiwa) => onGantiBadanCondong(peristiwa.target.checked)}
-        />
-        Simulasikan badan condong
-      </label>
-    </>
+    </div>
   );
 }
