@@ -1,4 +1,5 @@
 import { Kartu } from "@/komponen/Kartu";
+import { LatihanTerakhir } from "@/komponen/LatihanTerakhir";
 import { PesanStatus } from "@/komponen/PesanStatus";
 import { Tombol } from "@/komponen/Tombol";
 
@@ -17,6 +18,7 @@ export default function Beranda() {
       <PesanStatus jenis="perhatian">
         Berhenti dan beri tahu pendamping jika terasa nyeri atau pusing.
       </PesanStatus>
+      <LatihanTerakhir />
     </>
   );
 }

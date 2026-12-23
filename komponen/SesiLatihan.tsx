@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
 import { KUNCI_KALIBRASI, sesuaiKalibrasi, type Kalibrasi } from "@/lib/kalibrasi";
 import { buatAturanPercobaan } from "@/lib/level";
+import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
+import { hitungRingkasan, KUNCI_RINGKASAN } from "@/lib/ringkasan";
 import { catatPercobaan, mulaiBlokBerikutnya, nilaiPercobaan, SESI_BARU } from "@/lib/sesi";
 import { AreaLatihan } from "./AreaLatihan";
-import { Kartu } from "./Kartu";
 import { LayarIstirahat } from "./LayarIstirahat";
+import { LayarSelesai } from "./LayarSelesai";
 import { PanelLatihan } from "./PanelLatihan";
 import { Tombol } from "./Tombol";
 import { usePercobaan } from "./usePercobaan";
@@ -54,26 +56,24 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
 }
 
 function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
-  const [selesai, setSelesai] = useState(false);
+  const [akhir, setAkhir] = useState<ComponentProps<typeof LayarSelesai> | null>(null);
   const [badanCondong, setBadanCondong] = useState(false);
   const { sesi, dijeda, gantiJeda, lanjutBlok, pemandanganRef, targetTampil, terimaSampel } =
     useLatihan(kalibrasi);
 
-  if (selesai) {
-    return (
-      <Kartu judul="Latihan selesai">
-        <p className="mb-5">Kamu menyelesaikan {sesi.semuaHasil.length} percobaan.</p>
-        <Tombol href="/">Kembali ke beranda</Tombol>
-      </Kartu>
-    );
-  }
+  const akhiriLatihan = () => {
+    const ringkasan = hitungRingkasan(sesi.semuaHasil, new Date());
+    setAkhir({ ringkasan, tersimpan: ringkasan !== null && simpan(KUNCI_RINGKASAN, ringkasan) });
+  };
+
+  if (akhir) return <LayarSelesai {...akhir} />;
   if (sesi.keputusan) {
     return (
       <LayarIstirahat
         level={sesi.level}
         keputusan={sesi.keputusan}
         onLanjut={lanjutBlok}
-        onSelesai={() => setSelesai(true)}
+        onSelesai={akhiriLatihan}
       />
     );
   }
@@ -91,7 +91,7 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
         badanCondong={badanCondong}
         onGantiBadanCondong={setBadanCondong}
         onGantiJeda={() => gantiJeda(!dijeda)}
-        onSelesai={() => setSelesai(true)}
+        onSelesai={akhiriLatihan}
       />
     </AreaLatihan>
   );
