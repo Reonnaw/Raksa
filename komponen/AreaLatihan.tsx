@@ -9,13 +9,20 @@ type PropsAreaLatihan = {
   /** Diubah lewat ref supaya gerakan tidak memicu render React. */
   pemandanganRef: RefObject<Pemandangan>;
   onSampel: (sampel: SampelGerak) => void;
+  badanCondong?: boolean;
   /** Panel di kanan kanvas pada laptop, di bawahnya pada HP. */
   children: ReactNode;
 };
 
-export function AreaLatihan({ pemandanganRef, onSampel, children }: PropsAreaLatihan) {
+export function AreaLatihan({
+  pemandanganRef,
+  onSampel,
+  badanCondong = false,
+  children,
+}: PropsAreaLatihan) {
   const kanvasRef = useRef<HTMLCanvasElement>(null);
   const terimaSampel = useEffectEvent(onSampel);
+  const apakahBadanCondong = useEffectEvent(() => badanCondong);
 
   useEffect(() => {
     const kanvas = kanvasRef.current;
@@ -23,7 +30,11 @@ export function AreaLatihan({ pemandanganRef, onSampel, children }: PropsAreaLat
     if (!kanvas || !ctx) return;
 
     const warna = bacaWarnaBidang(kanvas);
-    const hentikanSumber = mulaiSumberSimulasi(kanvas, (sampel) => terimaSampel(sampel));
+    const hentikanSumber = mulaiSumberSimulasi(
+      kanvas,
+      (sampel) => terimaSampel(sampel),
+      () => apakahBadanCondong(),
+    );
     let bingkai = 0;
     const gambarUlang = () => {
       gambarBidang(ctx, pemandanganRef.current, warna);

@@ -11,6 +11,8 @@ type PropsPanelLatihan = {
   sparcAwal: number;
   targetTampil: boolean;
   dijeda: boolean;
+  badanCondong: boolean;
+  onGantiBadanCondong: (condong: boolean) => void;
   onGantiJeda: () => void;
   onSelesai: () => void;
 };
@@ -26,6 +28,8 @@ export function PanelLatihan({
   sparcAwal,
   targetTampil,
   dijeda,
+  badanCondong,
+  onGantiBadanCondong,
   onGantiJeda,
   onSelesai,
 }: PropsPanelLatihan) {
@@ -48,6 +52,15 @@ export function PanelLatihan({
           Selesai
         </Tombol>
       </div>
+      <label className="flex min-h-14 cursor-pointer items-center gap-3">
+        <input
+          type="checkbox"
+          className="size-6 shrink-0 accent-aksen"
+          checked={badanCondong}
+          onChange={(peristiwa) => onGantiBadanCondong(peristiwa.target.checked)}
+        />
+        Simulasikan badan condong
+      </label>
     </>
   );
 }

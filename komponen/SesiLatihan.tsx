@@ -55,6 +55,7 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
 
 function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
   const [selesai, setSelesai] = useState(false);
+  const [badanCondong, setBadanCondong] = useState(false);
   const { sesi, dijeda, gantiJeda, lanjutBlok, pemandanganRef, targetTampil, terimaSampel } =
     useLatihan(kalibrasi);
 
@@ -77,12 +78,18 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
     );
   }
   return (
-    <AreaLatihan pemandanganRef={pemandanganRef} onSampel={terimaSampel}>
+    <AreaLatihan
+      pemandanganRef={pemandanganRef}
+      onSampel={terimaSampel}
+      badanCondong={badanCondong}
+    >
       <PanelLatihan
         sesi={sesi}
         sparcAwal={kalibrasi.sparcAwal}
         targetTampil={targetTampil}
         dijeda={dijeda}
+        badanCondong={badanCondong}
+        onGantiBadanCondong={setBadanCondong}
         onGantiJeda={() => gantiJeda(!dijeda)}
         onSelesai={() => setSelesai(true)}
       />

@@ -3,6 +3,7 @@ import type { Titik } from "./posisi";
 import type { SampelGerak } from "./profil-kecepatan";
 
 const SUDUT_DUDUK_TEGAK_DERAJAT = 0;
+const SUDUT_BADAN_CONDONG_DERAJAT = 20;
 
 /**
  * Mengirim posisi mouse atau sentuhan sebagai sampel gerak pada tiap bingkai layar.
@@ -12,6 +13,7 @@ const SUDUT_DUDUK_TEGAK_DERAJAT = 0;
 export function mulaiSumberSimulasi(
   kanvas: HTMLElement,
   terimaSampel: (sampel: SampelGerak) => void,
+  apakahBadanCondong: () => boolean,
 ): () => void {
   let posisi: Titik | null = null;
   let bingkai = 0;
@@ -20,7 +22,10 @@ export function mulaiSumberSimulasi(
     posisi = ubahKeCm({ x: peristiwa.offsetX, y: peristiwa.offsetY }, kanvas.clientWidth);
   };
   const kirimSampel = (waktu: number) => {
-    if (posisi) terimaSampel({ ...posisi, waktu, sudutBadan: SUDUT_DUDUK_TEGAK_DERAJAT });
+    const sudutBadan = apakahBadanCondong()
+      ? SUDUT_BADAN_CONDONG_DERAJAT
+      : SUDUT_DUDUK_TEGAK_DERAJAT;
+    if (posisi) terimaSampel({ ...posisi, waktu, sudutBadan });
     bingkai = requestAnimationFrame(kirimSampel);
   };
 
