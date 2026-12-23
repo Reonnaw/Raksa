@@ -40,9 +40,10 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   );
   panggung.adegan.add(buatRuang(layar.tekstur), alat.alat, orang.orang, sinyal);
 
+  /** Tanda minus sendi 2 hanya berarti menekuk ke kiri, jadi tidak ikut ditulis. */
   const tulisLabel = ({ sendi1, sendi2 }: SudutSendi, sudutBadan: number): IsiLabel[] => [
     { benda: alat.potensiometer1, pandangan: "sendi", teks: `Sendi 1: ${Math.round(sendi1)}°` },
-    { benda: alat.potensiometer2, pandangan: "sendi", teks: `Sendi 2: ${Math.round(sendi2)}°` },
+    { benda: alat.potensiometer2, pandangan: "sendi", teks: `Sendi 2: ${Math.round(Math.abs(sendi2))}°` },
     { benda: orang.sensorBadan, pandangan: "badan", teks: `Badan: ${Math.round(sudutBadan)}°` },
     { benda: alat.esp32, pandangan: "kirim", teks: "ESP32" },
   ];

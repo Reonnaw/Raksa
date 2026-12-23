@@ -43,10 +43,10 @@ describe("hitungSudutSendi", () => {
     }
   });
 
-  it("menekuk siku ke kanan saat pegangan ada di depan", () => {
+  it("menekuk siku ke kiri saat pegangan ada di depan", () => {
     const { sendi1, sendi2 } = hitungSudutSendi({ x: 0, y: 30 });
-    expect(sendi1).toBeLessThan(90);
-    expect(sendi2).toBeGreaterThan(0);
+    expect(sendi1).toBeGreaterThan(90);
+    expect(sendi2).toBeLessThan(0);
   });
 
   it("meluruskan lengan ke arah titik yang terlalu jauh", () => {
