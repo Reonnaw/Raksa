@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@theme {
+/* static: warna juga dibaca kanvas, bukan hanya kelas Tailwind. */
+@theme static {
   --color-*: initial;
   --color-latar: #f1f6f9;
   --color-kartu: #fbfdfe;
