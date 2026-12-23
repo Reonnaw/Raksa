@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-*: initial;
+  --color-latar: #f1f6f9;
+  --color-kartu: #fbfdfe;
+  --color-lembut: #dfeaf1;
+  --color-garis: #b4c7d4;
+  --color-tepi: #6d8798;
+  --color-teks: #1f384b;
+  --color-redup: #48616f;
+  --color-aksen: #2e6388;
+  --color-aksen-gelap: #214b68;
+  --color-target: #ecd2a0;
+  --color-target-tepi: #7a5b22;
+  --color-baik: #2f6655;
+  --color-baik-latar: #dfeee8;
+  --color-perhatian: #7d4f14;
+  --color-perhatian-latar: #f7ecd9;
+
+  --radius-*: initial;
+  --radius-sedang: 8px;
+  --radius-besar: 12px;
+
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    /* 19 px pada setelan bawaan, tetap mengikuti ukuran huruf peramban. */
+    font-size: 118.75%;
+    line-height: 1.6;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background: var(--color-latar);
+    color: var(--color-teks);
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-aksen);
+    outline-offset: 3px;
+  }
 }
