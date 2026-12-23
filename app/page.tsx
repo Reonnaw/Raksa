@@ -1,4 +1,4 @@
-import { KipasContoh } from "@/komponen/KipasContoh";
+import { AdeganLatihan } from "@/komponen/AdeganLatihan";
 import { LatihanTerakhir } from "@/komponen/LatihanTerakhir";
 import { PesanStatus } from "@/komponen/PesanStatus";
 import { TombolMulai } from "@/komponen/TombolMulai";
@@ -16,7 +16,7 @@ export default function Beranda() {
             <TombolMulai />
           </div>
         </div>
-        <KipasContoh />
+        <AdeganLatihan />
       </div>
       <div className="grid items-start gap-6 border-t border-garis pt-8 lg:grid-cols-[4fr_5fr] lg:gap-14">
         <div>
