@@ -11,9 +11,11 @@ import { TINGGI_MEJA_CM } from "./ruang";
 const TINGGI_ALAS_CM = 4;
 const TINGGI_BATANG_1_CM = TINGGI_ALAS_CM + 1.6;
 const SELISIH_TINGGI_BATANG_CM = 2.8;
+const TINGGI_BATANG_2_CM = TINGGI_BATANG_1_CM + SELISIH_TINGGI_BATANG_CM;
 export const LETAK_ESP32 = new Vector3(-40, TINGGI_MEJA_CM, -24);
 /** Tempat tangan menggenggam, diukur dari lantai. */
-export const TINGGI_GENGGAMAN_CM = TINGGI_MEJA_CM + 14;
+export const TINGGI_GENGGAMAN_CM = TINGGI_MEJA_CM + 17;
+export const RADIUS_PEGANGAN_CM = 1.7;
 
 /** Koordinat lib memakai y menjauhi badan, sedangkan adegan memakai z negatif. */
 export function letakkanDiMeja({ x, y }: Titik, tinggi = TINGGI_MEJA_CM): Vector3 {
@@ -40,12 +42,12 @@ function buatBatang(panjang: number): Mesh {
 
 function buatPegangan(): Group {
   const pegangan = new Group();
-  const roda = buatTabung(2.8, TINGGI_BATANG_1_CM + 1, "gelap");
-  roda.position.y = -TINGGI_BATANG_1_CM / 2 - 1;
-  const tongkat = buatTabung(1.7, 9, "gelap");
-  tongkat.position.y = 4.5;
-  const kepala = buatBola(2.5, "gelap");
-  kepala.position.y = 9.5;
+  const roda = buatTabung(2.8, TINGGI_BATANG_2_CM, "gelap");
+  roda.position.y = -TINGGI_BATANG_2_CM / 2;
+  const tongkat = buatTabung(RADIUS_PEGANGAN_CM, 16, "gelap");
+  tongkat.position.y = 8;
+  const kepala = buatBola(2.3, "gelap");
+  kepala.position.y = 16.4;
   pegangan.add(roda, tongkat, kepala);
   return pegangan;
 }

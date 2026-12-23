@@ -4,6 +4,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   SphereGeometry,
+  TorusGeometry,
   type BufferGeometry,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -58,6 +59,11 @@ export function buatTabung(radius: number, tinggi: number, bahan: NamaBahan): Me
 
 export function buatBola(radius: number, bahan: NamaBahan): Mesh {
   return buatBenda(new SphereGeometry(radius, 32, 24), bahan);
+}
+
+/** Cincin terbuka. Radius diukur sampai tengah tebalnya, busur dalam radian. */
+export function buatCincin(radius: number, tebal: number, busur: number, bahan: NamaBahan): Mesh {
+  return buatBenda(new TorusGeometry(radius, tebal, 12, 32, busur), bahan);
 }
 
 /** Panjang dihitung dari pusat bulatan ujung ke pusat bulatan ujung lainnya. */

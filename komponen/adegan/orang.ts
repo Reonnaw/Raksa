@@ -2,12 +2,13 @@ import { Group, Mesh, SphereGeometry, Vector3 } from "three";
 import { ambilBahan, buatBalok, buatBola, buatKapsul } from "./benda";
 import { buatLengan, rentangkan } from "./lengan";
 import { TINGGI_KURSI_CM, TINGGI_MEJA_CM } from "./ruang";
+import { buatTanganMenggenggam, buatTanganRebah } from "./tangan";
 
 const PINGGUL = new Vector3(0, TINGGI_KURSI_CM + 8, 20);
 /** Diukur dari pinggul, jadi ikut bergerak saat badan condong. */
 const BAHU_KANAN = new Vector3(17, 40, 0);
 const BAHU_KIRI = new Vector3(-17, 40, 0);
-const TELAPAK_KIRI = new Vector3(-25, TINGGI_MEJA_CM + 3, -4);
+const TANGAN_KIRI = new Vector3(-43, TINGGI_MEJA_CM + 1.5, -5);
 /** Siku jatuh ke bawah dan sedikit ke luar badan. */
 const ARAH_SIKU_KANAN = new Vector3(0.75, -1, 0.35);
 const ARAH_SIKU_KIRI = new Vector3(-0.75, -1, 0.35);
@@ -86,8 +87,8 @@ function buatBadan() {
 export function buatOrang() {
   const orang = new Group();
   const { badan, sensorBadan } = buatBadan();
-  const kanan = buatLengan(ARAH_SIKU_KANAN);
-  const kiri = buatLengan(ARAH_SIKU_KIRI);
+  const kanan = buatLengan(ARAH_SIKU_KANAN, buatTanganMenggenggam());
+  const kiri = buatLengan(ARAH_SIKU_KIRI, buatTanganRebah());
   orang.add(badan, kanan.lengan, kiri.lengan, ...buatKaki(1), ...buatKaki(-1));
 
   /** Sudut badan dalam derajat. Positif berarti condong ke meja. */
@@ -95,7 +96,7 @@ export function buatOrang() {
     badan.rotation.x = (-sudutBadan * Math.PI) / 180;
     badan.updateMatrixWorld();
     kanan.jangkau(badan.localToWorld(BAHU_KANAN.clone()), tanganKanan);
-    kiri.jangkau(badan.localToWorld(BAHU_KIRI.clone()), TELAPAK_KIRI);
+    kiri.jangkau(badan.localToWorld(BAHU_KIRI.clone()), TANGAN_KIRI);
   };
   return { orang, gerakkan, sensorBadan };
 }
