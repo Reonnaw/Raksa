@@ -15,7 +15,7 @@ export function Navigasi() {
   const jalurAktif = usePathname();
 
   return (
-    <header className="border-b border-garis bg-kartu">
+    <header className="z-20 border-b border-garis bg-kartu lg:sticky lg:top-0">
       <nav
         aria-label="Menu utama"
         className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-4 lg:px-8"

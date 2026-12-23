@@ -3,16 +3,18 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Saran } from "@/lib/saran";
 import type { Adegan } from "./adegan/buatAdegan";
+import type { NamaPandangan } from "./adegan/pandangan";
 import { IkonStatus } from "./IkonStatus";
 import { KipasContoh } from "./KipasContoh";
 import { Tombol } from "./Tombol";
 
 /** Three.js cukup besar, jadi baru diunduh setelah tulisan halaman tampil. */
-function useAdegan(onSaran: (saran: Saran) => void) {
+function useAdegan(pandangan: NamaPandangan, onSaran: (saran: Saran) => void) {
   const wadahRef = useRef<HTMLDivElement>(null);
   const adeganRef = useRef<Adegan | null>(null);
   const [gagal, setGagal] = useState(false);
   const terimaSaran = useEffectEvent(onSaran);
+  const lihatPandangan = useEffectEvent(() => adeganRef.current?.lihat(pandangan));
 
   useEffect(() => {
     let ditinggalkan = false;
@@ -24,6 +26,7 @@ function useAdegan(onSaran: (saran: Saran) => void) {
           kurangiGerak: matchMedia("(prefers-reduced-motion: reduce)").matches,
           onSaran: (saran) => terimaSaran(saran),
         });
+        lihatPandangan();
       })
       .catch(() => setGagal(true));
 
@@ -34,13 +37,24 @@ function useAdegan(onSaran: (saran: Saran) => void) {
     };
   }, []);
 
+  useEffect(() => lihatPandangan(), [pandangan]);
+
   return { wadahRef, adeganRef, gagal };
 }
 
-export function AdeganLatihan() {
+function TulisanSaran({ jenis, teks }: Saran) {
+  return (
+    <span className={`flex gap-2 ${jenis === "baik" ? "text-baik" : "text-perhatian"}`}>
+      <IkonStatus jenis={jenis} />
+      {teks}
+    </span>
+  );
+}
+
+export function AdeganLatihan({ pandangan }: { pandangan: NamaPandangan }) {
   const [saran, setSaran] = useState<Saran | null>(null);
   const [condong, setCondong] = useState(false);
-  const { wadahRef, adeganRef, gagal } = useAdegan(setSaran);
+  const { wadahRef, adeganRef, gagal } = useAdegan(pandangan, setSaran);
 
   const gantiCondong = () => {
     adeganRef.current?.condongkan(!condong);
@@ -50,32 +64,29 @@ export function AdeganLatihan() {
 
   if (gagal) return <KipasContoh />;
   return (
-    <div className="flex h-[60dvh] min-h-96 flex-col lg:h-[calc(100dvh-8rem)]">
+    <div className="flex h-full flex-col gap-3">
       <div
         ref={wadahRef}
         role="img"
         aria-label="Seseorang duduk di depan meja, memegang lengan mekanik, dan melihat laptop."
-        className="relative min-h-0 flex-1 touch-pan-y"
+        className="relative min-h-0 flex-1 touch-pan-y overflow-hidden rounded-besar border border-garis bg-lembut"
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <Tombol ragam="kedua" onClick={() => adeganRef.current?.contohkan()}>
-          Lihat contoh gerak
+      <div className="grid grid-cols-2 items-center gap-x-3 lg:grid-cols-[auto_auto_1fr]">
+        <Tombol
+          ragam="kedua"
+          className="max-sm:px-3!"
+          onClick={() => adeganRef.current?.contohkan()}
+        >
+          Contoh gerak
         </Tombol>
         <Tombol ragam="kedua" onClick={gantiCondong}>
-          {condong ? "Tegakkan badan" : "Condongkan badan"}
+          {condong ? "Tegakkan" : "Condongkan"}
         </Tombol>
         <p
           role="status"
-          className={`flex min-h-14 flex-1 basis-60 items-center gap-2 leading-snug ${
-            saran?.jenis === "perhatian" ? "text-perhatian" : "text-baik"
-          }`}
+          className="col-span-2 flex min-h-14 items-center leading-snug lg:col-span-1 lg:pl-3"
         >
-          {saran && (
-            <>
-              <IkonStatus jenis={saran.jenis} />
-              {saran.teks}
-            </>
-          )}
+          {saran ? <TulisanSaran {...saran} /> : "Arahkan mouse atau geser jari di atas meja."}
         </p>
       </div>
     </div>
