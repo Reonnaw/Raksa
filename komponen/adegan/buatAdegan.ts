@@ -1,39 +1,124 @@
-import { CanvasTexture } from "three";
-import { buatAlat, letakkanDiMeja, TINGGI_GENGGAMAN_CM } from "./alat";
+import { Vector3 } from "three";
+import { tarikKeKipas } from "@/lib/bidang";
+import { BATAS_CONDONG_DERAJAT } from "@/lib/kompensasi";
+import { TITIK_AWAL_CM } from "@/lib/level";
+import { hitungJarak, hitungSudutSendi } from "@/lib/posisi";
+import type { Saran } from "@/lib/saran";
+import { bacaWarnaBidang } from "../gambarBidang";
+import { buatAlat, letakkanDiMeja, LETAK_ESP32, TINGGI_GENGGAMAN_CM } from "./alat";
+import { buatGerakContoh, JANGKAUAN_CONTOH_CM, LEVEL_CONTOH } from "./gerakContoh";
+import { buatLayarLaptop } from "./layarLaptop";
 import { buatOrang } from "./orang";
-import { buatPanggung, type SudutPandang } from "./panggung";
-import { buatRuang } from "./ruang";
+import { buatPemanduKamera } from "./pandangan";
+import { buatPanggung } from "./panggung";
+import { buatRuang, LETAK_LAPTOP, TINGGI_LAYAR_CM } from "./ruang";
+import { buatSinyal } from "./sinyal";
 
-const PANDANGAN_UTUH: SudutPandang = {
-  pusat: [0, 50, -16],
-  azimut: 58,
-  elevasi: 36,
-  lebarCm: 220,
-  tinggiCm: 214,
+/** Gambar berhenti diperbarui setelah selama ini tanpa gerakan, supaya hemat daya. */
+const JEDA_SEBELUM_DIAM_MS = 2500;
+const LANGKAH_MAKS_DETIK = 0.1;
+
+type PilihanAdegan = {
+  /** Kamera langsung berpindah dan contoh gerak tidak diputar sendiri. */
+  kurangiGerak: boolean;
+  onSaran: (saran: Saran) => void;
 };
 
-/** Menggambar adegan di dalam wadah. Mengembalikan fungsi untuk membongkarnya. */
-export function buatAdegan(wadah: HTMLElement): () => void {
+/** Menyusun semua benda dan mengembalikan fungsi untuk memajukan adegan sesaat. */
+function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdegan) {
   const panggung = buatPanggung(wadah);
-  const { alat, gerakkan: gerakkanAlat } = buatAlat();
-  const { orang, gerakkan: gerakkanOrang } = buatOrang();
-  panggung.adegan.add(
-    buatRuang(new CanvasTexture(document.createElement("canvas"))),
-    alat,
-    orang,
+  const layar = buatLayarLaptop(bacaWarnaBidang(wadah));
+  const alat = buatAlat();
+  const orang = buatOrang();
+  const { sinyal, alirkan } = buatSinyal(
+    LETAK_ESP32,
+    LETAK_LAPTOP.clone().add(new Vector3(0, TINGGI_LAYAR_CM / 2, 0)),
   );
-  const pegangan = { x: 5, y: 24 };
-  gerakkanAlat(pegangan);
-  gerakkanOrang(letakkanDiMeja(pegangan, TINGGI_GENGGAMAN_CM), 0);
+  panggung.adegan.add(buatRuang(layar.tekstur), alat.alat, orang.orang, sinyal);
+
+  const gerak = buatGerakContoh(onSaran);
+  const kamera = buatPemanduKamera(kurangiGerak);
+  let tanganSebelumnya = TITIK_AWAL_CM;
+
+  const maju = (detik: number): boolean => {
+    const { posisi, pemandangan, mencontohkan } = gerak.maju(detik);
+    const badanCondong = posisi.sudutBadan > BATAS_CONDONG_DERAJAT;
+    alat.gerakkan(hitungSudutSendi(posisi));
+    orang.gerakkan(letakkanDiMeja(posisi, TINGGI_GENGGAMAN_CM), posisi.sudutBadan);
+    alirkan(hitungJarak(posisi, tanganSebelumnya), detik);
+    tanganSebelumnya = posisi;
+    layar.gambar({ pemandangan, level: LEVEL_CONTOH, badanCondong });
+    panggung.gambar(kamera.maju(detik));
+    return mencontohkan;
+  };
+  return { panggung, gerak, kamera, maju };
+}
+
+/** Menjalankan bingkai demi bingkai hanya selama masih ada yang bergerak. */
+function buatPutaranBingkai(maju: (detik: number) => boolean) {
+  let bingkai = 0;
+  let sebelumnya = 0;
+  let aktifSampai = 0;
+
+  const jalankan = (waktu: number) => {
+    const detik = Math.min(LANGKAH_MAKS_DETIK, Math.max(0, waktu - sebelumnya) / 1000);
+    sebelumnya = waktu;
+    const masihBergerak = maju(detik) || waktu < aktifSampai;
+    bingkai = masihBergerak ? requestAnimationFrame(jalankan) : 0;
+  };
+  const bangunkan = () => {
+    aktifSampai = performance.now() + JEDA_SEBELUM_DIAM_MS;
+    if (bingkai !== 0) return;
+    sebelumnya = performance.now();
+    bingkai = requestAnimationFrame(jalankan);
+  };
+  return { bangunkan, hentikan: () => cancelAnimationFrame(bingkai) };
+}
+
+export function buatAdegan(wadah: HTMLElement, pilihan: PilihanAdegan) {
+  const { panggung, gerak, kamera, maju } = susunAdegan(wadah, pilihan);
+  const { bangunkan, hentikan } = buatPutaranBingkai(maju);
+
+  const ikutiPenunjuk = (peristiwa: PointerEvent) => {
+    const titik = panggung.cariTitikMendatar(peristiwa, TINGGI_GENGGAMAN_CM);
+    if (!titik) return;
+    gerak.arahkan(tarikKeKipas({ x: titik.x, y: -titik.z }, TITIK_AWAL_CM, JANGKAUAN_CONTOH_CM));
+    bangunkan();
+  };
+  const lepaskanTangan = () => {
+    gerak.lepaskan();
+    bangunkan();
+  };
+  panggung.kanvas.addEventListener("pointerdown", ikutiPenunjuk);
+  panggung.kanvas.addEventListener("pointermove", ikutiPenunjuk);
+  panggung.kanvas.addEventListener("pointerleave", lepaskanTangan);
 
   const pengamatUkuran = new ResizeObserver(() => {
     panggung.sesuaikanUkuran();
-    panggung.gambar(PANDANGAN_UTUH);
+    bangunkan();
   });
   pengamatUkuran.observe(wadah);
+  if (!pilihan.kurangiGerak) gerak.contohkan();
 
-  return () => {
-    pengamatUkuran.disconnect();
-    panggung.bongkar();
+  return {
+    contohkan: () => {
+      gerak.contohkan();
+      bangunkan();
+    },
+    condongkan: (condong: boolean) => {
+      gerak.condongkan(condong);
+      bangunkan();
+    },
+    lihat: (...pandangan: Parameters<typeof kamera.pindah>) => {
+      kamera.pindah(...pandangan);
+      bangunkan();
+    },
+    bongkar: () => {
+      hentikan();
+      pengamatUkuran.disconnect();
+      panggung.bongkar();
+    },
   };
 }
+
+export type Adegan = ReturnType<typeof buatAdegan>;

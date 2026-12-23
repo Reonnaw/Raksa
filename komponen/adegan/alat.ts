@@ -1,8 +1,8 @@
 import { CatmullRomCurve3, Group, Mesh, TubeGeometry, Vector3 } from "three";
 import {
-  hitungSudutSendi,
   PANJANG_BATANG_1_CM,
   PANJANG_BATANG_2_CM,
+  type SudutSendi,
   type Titik,
 } from "@/lib/posisi";
 import { ambilBahan, buatBalok, buatBola, buatTabung } from "./benda";
@@ -11,7 +11,7 @@ import { TINGGI_MEJA_CM } from "./ruang";
 const TINGGI_ALAS_CM = 4;
 const TINGGI_BATANG_1_CM = TINGGI_ALAS_CM + 1.6;
 const SELISIH_TINGGI_BATANG_CM = 2.8;
-const LETAK_ESP32 = new Vector3(-30, 0, -8);
+export const LETAK_ESP32 = new Vector3(-30, TINGGI_MEJA_CM, -8);
 /** Tempat tangan menggenggam, diukur dari lantai. */
 export const TINGGI_GENGGAMAN_CM = TINGGI_MEJA_CM + 14;
 
@@ -66,7 +66,7 @@ function buatEsp32(): Group {
   const antena = buatBalok([2.4, 0.5, 5], "terang", 0.2);
   antena.position.set(3.6, 1.8, 0);
   esp32.add(papan, cip, antena);
-  esp32.position.copy(LETAK_ESP32);
+  esp32.position.set(LETAK_ESP32.x, 0, LETAK_ESP32.z);
   return esp32;
 }
 
@@ -98,8 +98,7 @@ export function buatAlat() {
   ]);
   alat.add(alas, sendi1, kabel, buatEsp32());
 
-  const gerakkan = (pegangan: Titik) => {
-    const sudut = hitungSudutSendi(pegangan);
+  const gerakkan = (sudut: SudutSendi) => {
     sendi1.rotation.y = (sudut.sendi1 * Math.PI) / 180;
     sendi2.rotation.y = (sudut.sendi2 * Math.PI) / 180;
   };
