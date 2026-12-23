@@ -11,7 +11,7 @@ import { TINGGI_MEJA_CM } from "./ruang";
 const TINGGI_ALAS_CM = 4;
 const TINGGI_BATANG_1_CM = TINGGI_ALAS_CM + 1.6;
 const SELISIH_TINGGI_BATANG_CM = 2.8;
-export const LETAK_ESP32 = new Vector3(-30, TINGGI_MEJA_CM, -8);
+export const LETAK_ESP32 = new Vector3(-40, TINGGI_MEJA_CM, -24);
 /** Tempat tangan menggenggam, diukur dari lantai. */
 export const TINGGI_GENGGAMAN_CM = TINGGI_MEJA_CM + 14;
 
@@ -92,15 +92,16 @@ export function buatAlat() {
 
   const kabel = buatKabel([
     [-7, 1, 0],
-    [-13, 0.6, 3],
-    [-18, 0.6, -5],
-    [-24, 1, -8],
+    [-15, 0.6, -6],
+    [-24, 0.6, -22],
+    [-34, 1, -24],
   ]);
-  alat.add(alas, sendi1, kabel, buatEsp32());
+  const esp32 = buatEsp32();
+  alat.add(alas, sendi1, kabel, esp32);
 
   const gerakkan = (sudut: SudutSendi) => {
     sendi1.rotation.y = (sudut.sendi1 * Math.PI) / 180;
     sendi2.rotation.y = (sudut.sendi2 * Math.PI) / 180;
   };
-  return { alat, gerakkan, potensiometer1, potensiometer2 };
+  return { alat, gerakkan, potensiometer1, potensiometer2, esp32 };
 }

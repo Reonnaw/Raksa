@@ -2,21 +2,25 @@ import { Vector3 } from "three";
 import { tarikKeKipas } from "@/lib/bidang";
 import { BATAS_CONDONG_DERAJAT } from "@/lib/kompensasi";
 import { TITIK_AWAL_CM } from "@/lib/level";
-import { hitungJarak, hitungSudutSendi } from "@/lib/posisi";
+import { hitungJarak, hitungSudutSendi, type SudutSendi } from "@/lib/posisi";
 import type { Saran } from "@/lib/saran";
 import { bacaWarnaBidang } from "../gambarBidang";
 import { buatAlat, letakkanDiMeja, LETAK_ESP32, TINGGI_GENGGAMAN_CM } from "./alat";
 import { buatGerakContoh, JANGKAUAN_CONTOH_CM, LEVEL_CONTOH } from "./gerakContoh";
+import { buatPenempelLabel, type IsiLabel } from "./label";
 import { buatLayarLaptop } from "./layarLaptop";
 import { buatOrang } from "./orang";
-import { buatPemanduKamera } from "./pandangan";
+import { buatPemanduKamera, type NamaPandangan } from "./pandangan";
 import { buatPanggung } from "./panggung";
-import { buatRuang, LETAK_LAPTOP, TINGGI_LAYAR_CM } from "./ruang";
+import { buatRuang, LETAK_LAPTOP } from "./ruang";
 import { buatSinyal } from "./sinyal";
 
 /** Gambar berhenti diperbarui setelah selama ini tanpa gerakan, supaya hemat daya. */
 const JEDA_SEBELUM_DIAM_MS = 2500;
 const LANGKAH_MAKS_DETIK = 0.1;
+
+/** Sudut kiri papan ketik, supaya titik data tidak menutupi layar. */
+const UJUNG_SINYAL = new Vector3(-14, 2, 12);
 
 type PilihanAdegan = {
   /** Kamera langsung berpindah dan contoh gerak tidak diputar sendiri. */
@@ -32,9 +36,17 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   const orang = buatOrang();
   const { sinyal, alirkan } = buatSinyal(
     LETAK_ESP32,
-    LETAK_LAPTOP.clone().add(new Vector3(0, TINGGI_LAYAR_CM / 2, 0)),
+    LETAK_LAPTOP.clone().add(UJUNG_SINYAL),
   );
   panggung.adegan.add(buatRuang(layar.tekstur), alat.alat, orang.orang, sinyal);
+
+  const tulisLabel = ({ sendi1, sendi2 }: SudutSendi, sudutBadan: number): IsiLabel[] => [
+    { benda: alat.potensiometer1, pandangan: "sendi", teks: `Sendi 1: ${Math.round(sendi1)}°` },
+    { benda: alat.potensiometer2, pandangan: "sendi", teks: `Sendi 2: ${Math.round(sendi2)}°` },
+    { benda: orang.sensorBadan, pandangan: "badan", teks: `Badan: ${Math.round(sudutBadan)}°` },
+    { benda: alat.esp32, pandangan: "kirim", teks: "ESP32" },
+  ];
+  const label = buatPenempelLabel(wadah, 4, panggung.cariPiksel);
 
   const gerak = buatGerakContoh(onSaran);
   const kamera = buatPemanduKamera(kurangiGerak);
@@ -43,15 +55,23 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   const maju = (detik: number): boolean => {
     const { posisi, pemandangan, mencontohkan } = gerak.maju(detik);
     const badanCondong = posisi.sudutBadan > BATAS_CONDONG_DERAJAT;
-    alat.gerakkan(hitungSudutSendi(posisi));
+    const sudutSendi = hitungSudutSendi(posisi);
+    alat.gerakkan(sudutSendi);
     orang.gerakkan(letakkanDiMeja(posisi, TINGGI_GENGGAMAN_CM), posisi.sudutBadan);
     alirkan(hitungJarak(posisi, tanganSebelumnya), detik);
     tanganSebelumnya = posisi;
     layar.gambar({ pemandangan, level: LEVEL_CONTOH, badanCondong });
-    panggung.gambar(kamera.maju(detik));
+    const { nama, sudutPandang } = kamera.maju(detik);
+    sinyal.visible = nama === "utuh" || nama === "kirim";
+    panggung.gambar(sudutPandang);
+    label.tempel(nama, tulisLabel(sudutSendi, posisi.sudutBadan));
     return mencontohkan;
   };
-  return { panggung, gerak, kamera, maju };
+  const bongkar = () => {
+    label.bongkar();
+    panggung.bongkar();
+  };
+  return { panggung, gerak, kamera, maju, bongkar };
 }
 
 /** Menjalankan bingkai demi bingkai hanya selama masih ada yang bergerak. */
@@ -76,7 +96,7 @@ function buatPutaranBingkai(maju: (detik: number) => boolean) {
 }
 
 export function buatAdegan(wadah: HTMLElement, pilihan: PilihanAdegan) {
-  const { panggung, gerak, kamera, maju } = susunAdegan(wadah, pilihan);
+  const { panggung, gerak, kamera, maju, bongkar } = susunAdegan(wadah, pilihan);
   const { bangunkan, hentikan } = buatPutaranBingkai(maju);
 
   const ikutiPenunjuk = (peristiwa: PointerEvent) => {
@@ -98,7 +118,6 @@ export function buatAdegan(wadah: HTMLElement, pilihan: PilihanAdegan) {
     bangunkan();
   });
   pengamatUkuran.observe(wadah);
-  if (!pilihan.kurangiGerak) gerak.contohkan();
 
   return {
     contohkan: () => {
@@ -109,14 +128,16 @@ export function buatAdegan(wadah: HTMLElement, pilihan: PilihanAdegan) {
       gerak.condongkan(condong);
       bangunkan();
     },
-    lihat: (...pandangan: Parameters<typeof kamera.pindah>) => {
-      kamera.pindah(...pandangan);
+    /** Tiap sudut pandang baru disertai satu contoh gerak, lalu berhenti. */
+    lihat: (pandangan: NamaPandangan) => {
+      kamera.pindah(pandangan);
+      if (!pilihan.kurangiGerak) gerak.contohkan();
       bangunkan();
     },
     bongkar: () => {
       hentikan();
       pengamatUkuran.disconnect();
-      panggung.bongkar();
+      bongkar();
     },
   };
 }

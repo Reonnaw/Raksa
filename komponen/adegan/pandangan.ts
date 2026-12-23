@@ -1,11 +1,11 @@
 import type { SudutPandang } from "./panggung";
 
 export const DAFTAR_PANDANGAN = {
-  utuh: { pusat: [0, 46, -16], azimut: 58, elevasi: 34, lebarCm: 214, tinggiCm: 204 },
-  sendi: { pusat: [6, 78, -14], azimut: 34, elevasi: 52, lebarCm: 96, tinggiCm: 92 },
+  utuh: { pusat: [0, 33, -16], azimut: 58, elevasi: 34, lebarCm: 206, tinggiCm: 188 },
+  sendi: { pusat: [6, 82, -14], azimut: 104, elevasi: 54, lebarCm: 92, tinggiCm: 84 },
   badan: { pusat: [2, 84, 4], azimut: 78, elevasi: 14, lebarCm: 118, tinggiCm: 112 },
-  kirim: { pusat: [-8, 84, -30], azimut: 24, elevasi: 34, lebarCm: 100, tinggiCm: 92 },
-  layar: { pusat: [0, 86, -58], azimut: 20, elevasi: 12, lebarCm: 52, tinggiCm: 48 },
+  kirim: { pusat: [-10, 84, -26], azimut: -30, elevasi: 34, lebarCm: 116, tinggiCm: 100 },
+  layar: { pusat: [0, 85, -58], azimut: 32, elevasi: 16, lebarCm: 58, tinggiCm: 46 },
 } satisfies Record<string, SudutPandang>;
 
 export type NamaPandangan = keyof typeof DAFTAR_PANDANGAN;
@@ -18,14 +18,15 @@ function dekatkan(dari: number, ke: number, bagian: number): number {
 
 /** Kamera berpindah halus antar sudut pandang, atau langsung jika gerak layar dikurangi. */
 export function buatPemanduKamera(langsung: boolean) {
-  let tujuan: SudutPandang = DAFTAR_PANDANGAN.utuh;
-  let sekarang = tujuan;
+  let nama: NamaPandangan = "utuh";
+  let sekarang: SudutPandang = DAFTAR_PANDANGAN.utuh;
 
-  const pindah = (nama: NamaPandangan) => {
-    tujuan = DAFTAR_PANDANGAN[nama];
-    if (langsung) sekarang = tujuan;
+  const pindah = (namaBaru: NamaPandangan) => {
+    nama = namaBaru;
+    if (langsung) sekarang = DAFTAR_PANDANGAN[nama];
   };
-  const maju = (detik: number): SudutPandang => {
+  const maju = (detik: number) => {
+    const tujuan: SudutPandang = DAFTAR_PANDANGAN[nama];
     const bagian = 1 - Math.exp(-KECEPATAN_KAMERA * detik);
     const [x, y, z] = sekarang.pusat;
     sekarang = {
@@ -39,7 +40,7 @@ export function buatPemanduKamera(langsung: boolean) {
       lebarCm: dekatkan(sekarang.lebarCm, tujuan.lebarCm, bagian),
       tinggiCm: dekatkan(sekarang.tinggiCm, tujuan.tinggiCm, bagian),
     };
-    return sekarang;
+    return { nama, sudutPandang: sekarang };
   };
   return { pindah, maju };
 }

@@ -11,7 +11,7 @@ export function buatSinyal(dari: Vector3, ke: Vector3) {
   const puncak = dari.clone().lerp(ke, 0.5).add(new Vector3(0, 26, 0));
   const jalur = new QuadraticBezierCurve3(dari, puncak, ke);
   const sinyal = new Group();
-  const daftarTitik = Array.from({ length: JUMLAH_TITIK }, () => buatBola(1.3, "gelap"));
+  const daftarTitik = Array.from({ length: JUMLAH_TITIK }, () => buatBola(1, "gelap"));
   sinyal.add(...daftarTitik);
   let fase = 0;
 
