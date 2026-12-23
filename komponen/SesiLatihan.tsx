@@ -1,32 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { KUNCI_KALIBRASI, sesuaiKalibrasi, type Kalibrasi } from "@/lib/kalibrasi";
-import { PERCOBAAN_PER_BLOK, periksaSyarat } from "@/lib/keputusan-level";
 import { buatAturanPercobaan } from "@/lib/level";
 import type { PercobaanSelesai } from "@/lib/percobaan";
 import { catatPercobaan, mulaiBlokBerikutnya, nilaiPercobaan, SESI_BARU } from "@/lib/sesi";
 import { AreaLatihan } from "./AreaLatihan";
-import { DaftarSyarat } from "./DaftarSyarat";
 import { Kartu } from "./Kartu";
+import { PanelLatihan } from "./PanelLatihan";
 import { Tombol } from "./Tombol";
 import { usePercobaan } from "./usePercobaan";
 import { useTersimpan } from "./useTersimpan";
 
+/** Waktu sampel melompat saat tab disembunyikan, jadi percobaan yang berjalan diulang. */
+function useSaatTabDisembunyikan(jalankan: () => void) {
+  const saatDisembunyikan = useEffectEvent(jalankan);
+
+  useEffect(() => {
+    const periksaTab = () => {
+      if (document.hidden) saatDisembunyikan();
+    };
+    document.addEventListener("visibilitychange", periksaTab);
+    return () => document.removeEventListener("visibilitychange", periksaTab);
+  }, []);
+}
+
 function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
   const { jangkauanCm, sparcAwal, sudutAwal } = kalibrasi;
   const [sesi, setSesi] = useState(SESI_BARU);
-  const { level, hasilBlok, keputusan } = sesi;
+  const [dijeda, setDijeda] = useState(false);
+  const [selesai, setSelesai] = useState(false);
+  const { level, hasilBlok, semuaHasil, keputusan } = sesi;
 
-  const catatHasil = (selesai: PercobaanSelesai) => {
-    const hasil = nilaiPercobaan(selesai, sudutAwal);
+  const catatHasil = (percobaan: PercobaanSelesai) => {
+    const hasil = nilaiPercobaan(percobaan, sudutAwal);
     setSesi((sebelumnya) => catatPercobaan(sebelumnya, hasil, sparcAwal));
   };
-  const { pemandanganRef, targetTampil, terimaSampel } = usePercobaan({
-    aturan: keputusan ? null : buatAturanPercobaan(level, jangkauanCm, hasilBlok.length),
+  const { pemandanganRef, targetTampil, terimaSampel, ulangPercobaan } = usePercobaan({
+    aturan:
+      keputusan || dijeda ? null : buatAturanPercobaan(level, jangkauanCm, hasilBlok.length),
     onSelesai: catatHasil,
   });
+  const gantiJeda = (jeda: boolean) => {
+    ulangPercobaan();
+    setDijeda(jeda);
+  };
+  useSaatTabDisembunyikan(() => gantiJeda(true));
 
+  if (selesai) {
+    return (
+      <Kartu judul="Latihan selesai">
+        <p className="mb-5">Kamu menyelesaikan {semuaHasil.length} percobaan.</p>
+        <Tombol href="/">Kembali ke beranda</Tombol>
+      </Kartu>
+    );
+  }
   if (keputusan) {
     return (
       <Kartu judul="Waktunya istirahat">
@@ -35,22 +63,16 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
       </Kartu>
     );
   }
-
   return (
     <AreaLatihan pemandanganRef={pemandanganRef} onSampel={terimaSampel}>
-      <Kartu judul={`Level ${level}`}>
-        <p className="mb-3 text-redup">
-          Percobaan {hasilBlok.length + 1} dari {PERCOBAAN_PER_BLOK}
-        </p>
-        <p className="mb-5">
-          {targetTampil
-            ? "Gerakkan perlahan ke lingkaran target."
-            : "Kembali ke lingkaran bawah, lalu diam sebentar."}
-        </p>
-        <DaftarSyarat
-          syarat={hasilBlok.length > 0 ? periksaSyarat(hasilBlok, sparcAwal) : null}
-        />
-      </Kartu>
+      <PanelLatihan
+        sesi={sesi}
+        sparcAwal={sparcAwal}
+        targetTampil={targetTampil}
+        dijeda={dijeda}
+        onGantiJeda={() => gantiJeda(!dijeda)}
+        onSelesai={() => setSelesai(true)}
+      />
     </AreaLatihan>
   );
 }
