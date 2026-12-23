@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
+  hitungKemajuanBertahan,
   majukanPercobaan,
   PERCOBAAN_BARU,
   type AturanPercobaan,
@@ -13,39 +14,55 @@ import type { Pemandangan } from "./gambarBidang";
 type PilihanPercobaan = {
   /** null berarti belum ada percobaan yang berjalan. */
   aturan: AturanPercobaan | null;
+  jangkauanAwalCm: number | null;
   onSelesai: (hasil: PercobaanSelesai) => void;
 };
 
 /** Menjalankan percobaan demi percobaan dan memperbarui gambar lewat ref. */
-export function usePercobaan({ aturan, onSelesai }: PilihanPercobaan) {
-  const pemandanganRef = useRef<Pemandangan>({ target: null, jejak: [], kursor: null });
+export function usePercobaan({ aturan, jangkauanAwalCm, onSelesai }: PilihanPercobaan) {
+  const pemandanganRef = useRef<Pemandangan>({
+    jangkauanCm: jangkauanAwalCm,
+    target: null,
+    hasil: null,
+    jejak: [],
+    kursor: null,
+    kemajuan: 0,
+  });
   const keadaanRef = useRef(PERCOBAAN_BARU);
   const [targetTampil, setTargetTampil] = useState(false);
 
+  const perbaruiPemandangan = (perubahan: Partial<Pemandangan>) => {
+    Object.assign(pemandanganRef.current, perubahan);
+  };
+
   const ulangPercobaan = () => {
     keadaanRef.current = PERCOBAAN_BARU;
-    pemandanganRef.current.target = null;
+    perbaruiPemandangan({ target: null, hasil: null, jejak: [], kemajuan: 0 });
     setTargetTampil(false);
   };
 
   const terimaSampel = (sampel: SampelGerak) => {
-    const pemandangan = pemandanganRef.current;
-    pemandangan.kursor = sampel;
+    perbaruiPemandangan({ kursor: sampel });
     if (!aturan) return;
 
     const keadaan = majukanPercobaan(keadaanRef.current, sampel, aturan);
     keadaanRef.current = keadaan;
+    perbaruiPemandangan({ kemajuan: hitungKemajuanBertahan(keadaan, sampel.waktu) });
     if (keadaan.tahap === "menunggu") return;
 
-    pemandangan.jejak = keadaan.rekaman;
+    const target = { pusat: aturan.target, radiusCm: aturan.radiusTargetCm };
     if (keadaan.tahap === "selesai") {
       ulangPercobaan();
+      perbaruiPemandangan({
+        hasil: { ...target, berhasil: keadaan.berhasil },
+        jejak: keadaan.rekaman,
+      });
       onSelesai(keadaan);
       return;
     }
-    pemandangan.target = { pusat: aturan.target, radiusCm: aturan.radiusTargetCm };
+    perbaruiPemandangan({ target, hasil: null, jejak: keadaan.rekaman });
     setTargetTampil(true);
   };
 
-  return { pemandanganRef, targetTampil, terimaSampel, ulangPercobaan };
+  return { pemandanganRef, targetTampil, terimaSampel, ulangPercobaan, perbaruiPemandangan };
 }

@@ -122,3 +122,12 @@ export function sesuaiKalibrasi(isi: unknown): isi is Kalibrasi {
     sparcAwal < 0
   );
 }
+
+/** 0 sampai 1: bagian rekaman duduk yang sudah terkumpul. */
+export function hitungKemajuanDuduk(keadaan: KeadaanKalibrasi): number {
+  if (keadaan.tahap !== "duduk" || keadaan.rekaman.length === 0) return 0;
+
+  const [pertama] = keadaan.rekaman;
+  const terakhir = keadaan.rekaman[keadaan.rekaman.length - 1];
+  return Math.min(1, (terakhir.waktu - pertama.waktu) / LAMA_REKAM_DUDUK_MS);
+}

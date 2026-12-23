@@ -38,6 +38,7 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
     setSesi((sebelumnya) => catatPercobaan(sebelumnya, hasil, sparcAwal));
   };
   const { pemandanganRef, targetTampil, terimaSampel, ulangPercobaan } = usePercobaan({
+    jangkauanAwalCm: jangkauanCm,
     aturan:
       keputusan || dijeda ? null : buatAturanPercobaan(level, jangkauanCm, hasilBlok.length),
     onSelesai: catatHasil,

@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import {
   catatGerakAwal,
+  hitungKemajuanDuduk,
+  JANGKAUAN_MAKS_CM,
   JUMLAH_GERAK_AWAL,
   KALIBRASI_BARU,
   KUNCI_KALIBRASI,
@@ -97,7 +99,14 @@ function useKalibrasi() {
     gantiKeadaan(baru);
   };
 
-  const { pemandanganRef, targetTampil, terimaSampel, ulangPercobaan } = usePercobaan({
+  const {
+    pemandanganRef,
+    targetTampil,
+    terimaSampel,
+    ulangPercobaan,
+    perbaruiPemandangan,
+  } = usePercobaan({
+    jangkauanAwalCm: null,
     aturan:
       keadaanTampil.tahap === "gerak"
         ? buatAturanPercobaan(
@@ -114,10 +123,16 @@ function useKalibrasi() {
     const baru = majukanKalibrasi(keadaanRef.current, sampel);
     if (petunjukBerubah(keadaanRef.current, baru)) setKeadaanTampil(baru);
     keadaanRef.current = baru;
+    if (baru.tahap === "duduk") perbaruiPemandangan({ kemajuan: hitungKemajuanDuduk(baru) });
+    if (baru.tahap === "jangkauan") {
+      const jangkauanCm = Math.min(baru.terjauhCm, JANGKAUAN_MAKS_CM);
+      perbaruiPemandangan({ kemajuan: 0, jangkauanCm });
+    }
   };
 
   const ulangiKalibrasi = () => {
     ulangPercobaan();
+    perbaruiPemandangan({ jangkauanCm: null });
     gantiKeadaan(KALIBRASI_BARU);
   };
 

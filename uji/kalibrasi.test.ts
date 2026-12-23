@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TINGGI_BIDANG_CM } from "../lib/bidang";
 import {
   catatGerakAwal,
+  hitungKemajuanDuduk,
   JANGKAUAN_MAKS_CM,
   KALIBRASI_BARU,
   majukanKalibrasi,
@@ -86,5 +87,12 @@ describe("sesuaiKalibrasi", () => {
     expect(sesuaiKalibrasi({ ...kalibrasi, jangkauanCm: 500 })).toBe(false);
     expect(sesuaiKalibrasi({ jangkauanCm: 22 })).toBe(false);
     expect(sesuaiKalibrasi(null)).toBe(false);
+  });
+});
+
+describe("hitungKemajuanDuduk", () => {
+  it("bertambah selama tangan diam di titik awal", () => {
+    expect(hitungKemajuanDuduk(KALIBRASI_BARU)).toBe(0);
+    expect(hitungKemajuanDuduk(jalankan(DUDUK_1500_MS.slice(0, 7)))).toBeCloseTo(0.4);
   });
 });

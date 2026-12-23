@@ -82,3 +82,14 @@ export function majukanPercobaan(
       return keadaan;
   }
 }
+
+/** 0 sampai 1: seberapa lama tangan sudah bertahan di titik awal atau di target. */
+export function hitungKemajuanBertahan(keadaan: KeadaanPercobaan, waktu: number): number {
+  if (keadaan.tahap === "selesai") return 0;
+
+  const [sejak, lama] =
+    keadaan.tahap === "menunggu"
+      ? [keadaan.diAwalSejak, LAMA_DIAM_DI_AWAL_MS]
+      : [keadaan.diTargetSejak, LAMA_BERTAHAN_DI_TARGET_MS];
+  return sejak === null ? 0 : Math.min(1, (waktu - sejak) / lama);
+}

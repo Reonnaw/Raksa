@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  hitungKemajuanBertahan,
   majukanPercobaan,
   PERCOBAAN_BARU,
   type AturanPercobaan,
@@ -58,5 +59,15 @@ describe("majukanPercobaan", () => {
     const lewat = (waktu: number) => (waktu < 1000 ? 10 : waktu < 1200 ? 25 : 35);
     expect(jalankan(lewat, 2000).tahap).toBe("menjangkau");
     expect(jalankan(lewat, 2600)).toMatchObject({ tahap: "selesai", berhasil: false });
+  });
+});
+
+describe("hitungKemajuanBertahan", () => {
+  it("mengikuti lama tangan bertahan di titik awal lalu di target", () => {
+    expect(hitungKemajuanBertahan(jalankan(() => 20, 300), 300)).toBe(0);
+    expect(hitungKemajuanBertahan(jalankan(() => 10, 300), 300)).toBe(0.5);
+
+    const diTarget = jalankan((waktu) => (waktu < 1000 ? 10 : 25), 1140);
+    expect(hitungKemajuanBertahan(diTarget, 1150)).toBe(0.5);
   });
 });
