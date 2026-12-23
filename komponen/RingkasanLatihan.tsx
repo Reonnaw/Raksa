@@ -1,5 +1,4 @@
 import type { Ringkasan } from "@/lib/ringkasan";
-import { Kartu } from "./Kartu";
 
 const MS_PER_DETIK = 1000;
 
@@ -17,21 +16,52 @@ function tulisDetik(nilaiMs: number | null): string {
 }
 
 function susunBaris(ringkasan: Ringkasan) {
-  const { jumlahBerhasil, jumlahPercobaan, indeksKompensasi } = ringkasan;
-  const persenBerhasil = (jumlahBerhasil / jumlahPercobaan) * 100;
+  const { indeksKompensasi } = ringkasan;
   const persenCondong = indeksKompensasi === null ? null : indeksKompensasi * 100;
 
   return [
     {
-      nama: "Target tercapai",
-      nilai: `${tulisAngka(persenBerhasil, "%", 0)} (${jumlahBerhasil} dari ${jumlahPercobaan})`,
+      nama: "Jarak akhir",
+      arti: "Dari pusat target. Makin kecil makin tepat.",
+      nilai: tulisAngka(ringkasan.jarakAkhirCm, " cm", 1),
     },
-    { nama: "Jarak akhir ke pusat target", nilai: tulisAngka(ringkasan.jarakAkhirCm, " cm", 1) },
-    { nama: "Waktu gerak", nilai: tulisDetik(ringkasan.waktuGerakMs) },
-    { nama: "Variasi waktu", nilai: tulisDetik(ringkasan.variasiWaktuMs) },
-    { nama: "Kehalusan gerak (makin dekat 0 makin halus)", nilai: tulisAngka(ringkasan.sparc, "", 2) },
-    { nama: "Badan condong", nilai: tulisAngka(persenCondong, "% waktu gerak", 0) },
+    {
+      nama: "Waktu gerak",
+      arti: "Rata-rata sampai masuk target.",
+      nilai: tulisDetik(ringkasan.waktuGerakMs),
+    },
+    {
+      nama: "Variasi waktu",
+      arti: "Makin kecil makin ajek.",
+      nilai: tulisDetik(ringkasan.variasiWaktuMs),
+    },
+    {
+      nama: "Kehalusan gerak",
+      arti: "Makin dekat 0 makin halus.",
+      nilai: tulisAngka(ringkasan.sparc, "", 2),
+    },
+    {
+      nama: "Badan condong",
+      arti: "Bagian dari waktu gerak.",
+      nilai: tulisAngka(persenCondong, "%", 0),
+    },
   ];
+}
+
+function BagianBerhasil({ jumlahBerhasil, jumlahPercobaan }: Ringkasan) {
+  const persen = (jumlahBerhasil / jumlahPercobaan) * 100;
+
+  return (
+    <div>
+      <p className="text-6xl leading-none font-bold">{tulisAngka(persen, "%", 0)}</p>
+      <p className="mt-3 text-xl">
+        {jumlahBerhasil} dari {jumlahPercobaan} target tercapai
+      </p>
+      <div aria-hidden="true" className="mt-5 h-4 bg-garis">
+        <div className="h-full bg-baik" style={{ width: `${persen}%` }} />
+      </div>
+    </div>
+  );
 }
 
 export function RingkasanLatihan({ judul, ringkasan }: { judul: string; ringkasan: Ringkasan }) {
@@ -41,21 +71,28 @@ export function RingkasanLatihan({ judul, ringkasan }: { judul: string; ringkasa
   });
 
   return (
-    <Kartu judul={judul}>
-      <p className="mb-3 text-redup">
+    <section className="rounded-besar border border-garis bg-kartu p-6 lg:p-10">
+      <h2 className="text-2xl">{judul}</h2>
+      <p className="mb-8 text-redup">
         {waktuSelesai}. Data {ringkasan.sumber}, bukan dari alat.
       </p>
-      <dl>
-        {susunBaris(ringkasan).map(({ nama, nilai }) => (
-          <div
-            key={nama}
-            className="flex flex-wrap justify-between gap-x-5 border-t border-garis py-2"
-          >
-            <dt>{nama}</dt>
-            <dd className="font-bold">{nilai}</dd>
-          </div>
-        ))}
-      </dl>
-    </Kartu>
+      <div className="grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-14">
+        <BagianBerhasil {...ringkasan} />
+        <dl>
+          {susunBaris(ringkasan).map(({ nama, arti, nilai }) => (
+            <div
+              key={nama}
+              className="flex items-center justify-between gap-5 border-t border-garis py-3"
+            >
+              <dt>
+                <span className="block font-bold">{nama}</span>
+                <span className="block leading-snug text-redup">{arti}</span>
+              </dt>
+              <dd className="shrink-0 text-2xl font-bold">{nilai}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }
