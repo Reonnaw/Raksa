@@ -2,11 +2,12 @@
 
 import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
 import type { Kalibrasi } from "@/lib/kalibrasi";
+import { kirimHasil } from "@/lib/kirim-hasil";
 import { buatAturanPercobaan } from "@/lib/level";
-import type { Sumber } from "@/lib/pengaturan";
+import type { Pengaturan } from "@/lib/pengaturan";
 import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
-import { hitungRingkasan, KUNCI_RINGKASAN } from "@/lib/ringkasan";
+import { hitungRingkasan, pilihKunciRingkasan } from "@/lib/ringkasan";
 import { pilihPetunjukGerak, pilihSaran } from "@/lib/saran";
 import { catatPercobaan, mulaiBlokBerikutnya, nilaiPercobaan, SESI_BARU } from "@/lib/sesi";
 import { AreaLatihan } from "./AreaLatihan";
@@ -70,9 +71,10 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
   return { sesi, dijeda, gantiJeda, lanjutBlok, area };
 }
 
-type PropsLatihanBerjalan = { kalibrasi: Kalibrasi; sumber: Sumber };
+type PropsLatihanBerjalan = { kalibrasi: Kalibrasi; pengaturan: Pengaturan };
 
-function LatihanBerjalan({ kalibrasi, sumber }: PropsLatihanBerjalan) {
+function LatihanBerjalan({ kalibrasi, pengaturan }: PropsLatihanBerjalan) {
+  const { sumber, peserta, kodeAkses } = pengaturan;
   const [akhir, setAkhir] = useState<ComponentProps<typeof LayarSelesai> | null>(null);
   const [badanCondong, setBadanCondong] = useState(false);
   const { sesi, dijeda, gantiJeda, lanjutBlok, area } = useLatihan(kalibrasi);
@@ -90,7 +92,16 @@ function LatihanBerjalan({ kalibrasi, sumber }: PropsLatihanBerjalan) {
       sumber,
       level: sesi.level,
     });
-    setAkhir({ ringkasan, tersimpan: ringkasan !== null && simpan(KUNCI_RINGKASAN, ringkasan) });
+    const layar = {
+      ringkasan,
+      tersimpan: ringkasan !== null && simpan(pilihKunciRingkasan(peserta), ringkasan),
+    };
+    if (!ringkasan || !peserta || !kodeAkses) return setAkhir({ ...layar, kiriman: "tanpa-kode" });
+
+    setAkhir({ ...layar, kiriman: "mengirim" });
+    kirimHasil({ ...ringkasan, peserta }, kodeAkses).then((kiriman) =>
+      setAkhir({ ...layar, kiriman }),
+    );
   };
 
   if (akhir) return <LayarSelesai {...akhir} />;
@@ -139,5 +150,5 @@ export function SesiLatihan() {
       </section>
     );
   }
-  return <LatihanBerjalan kalibrasi={kalibrasi} sumber={pengaturan.sumber} />;
+  return <LatihanBerjalan kalibrasi={kalibrasi} pengaturan={pengaturan} />;
 }

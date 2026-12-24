@@ -1,7 +1,9 @@
 import { hitungRataRata, type HasilPercobaan } from "./keputusan-level";
 import { sesuaiSumber, type Sumber } from "./pengaturan";
 
-export const KUNCI_RINGKASAN = "raksa.ringkasan-terakhir";
+export function pilihKunciRingkasan(peserta: string): string {
+  return `raksa.ringkasan-terakhir.${peserta}`;
+}
 
 export type Ringkasan = {
   /** Tanggal ISO. */

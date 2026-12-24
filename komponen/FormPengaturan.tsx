@@ -43,7 +43,7 @@ function PilihanSumber({ sumber, onGanti }: { sumber: Sumber; onGanti: (baru: Su
 
 type PropsIsian = { id: string; nama: string; petunjuk: string } & ComponentProps<"input">;
 
-function Isian({ id, nama, petunjuk, ...props }: PropsIsian) {
+function Isian({ id, nama, petunjuk, className = "", ...props }: PropsIsian) {
   return (
     <div>
       <label htmlFor={id} className="block font-bold">
@@ -57,7 +57,7 @@ function Isian({ id, nama, petunjuk, ...props }: PropsIsian) {
         name={id}
         aria-describedby={`${id}-petunjuk`}
         autoComplete="off"
-        className="min-h-14 w-full rounded-sedang border border-tepi bg-kartu px-4"
+        className={`min-h-14 w-full rounded-sedang border border-tepi bg-kartu px-4 ${className}`}
         {...props}
       />
     </div>
@@ -102,6 +102,7 @@ function IsiPengaturan({ awal }: { awal: Pengaturan }) {
             defaultValue={awal.peserta}
             pattern="[A-Za-z]{1,3}[0-9]{1,4}"
             title="Huruf lalu angka, misalnya P01"
+            className="uppercase"
           />
           <Isian
             id="kodeAkses"

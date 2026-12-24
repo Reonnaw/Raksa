@@ -1,11 +1,13 @@
 "use client";
 
-import { KUNCI_RINGKASAN, sesuaiRingkasan } from "@/lib/ringkasan";
+import { pilihKunciRingkasan, sesuaiRingkasan } from "@/lib/ringkasan";
 import { RingkasanLatihan } from "./RingkasanLatihan";
+import { usePengaturan } from "./usePengaturan";
 import { useTersimpan } from "./useTersimpan";
 
 export function LatihanTerakhir() {
-  const ringkasan = useTersimpan(KUNCI_RINGKASAN, sesuaiRingkasan);
+  const peserta = usePengaturan()?.peserta ?? "";
+  const ringkasan = useTersimpan(pilihKunciRingkasan(peserta), sesuaiRingkasan);
 
   if (ringkasan === undefined) return null;
   if (ringkasan === null) {
