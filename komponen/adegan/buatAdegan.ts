@@ -5,7 +5,7 @@ import { TITIK_AWAL_CM } from "@/lib/level";
 import { hitungJarak, hitungSudutSendi, type SudutSendi } from "@/lib/posisi";
 import type { Saran } from "@/lib/saran";
 import { bacaWarnaBidang } from "../gambarBidang";
-import { buatAlat, letakkanDiMeja, LETAK_ESP32, TINGGI_GENGGAMAN_CM } from "./alat";
+import { buatAlat, letakkanDiMeja, TINGGI_GENGGAMAN_CM } from "./alat";
 import { buatGerakContoh, JANGKAUAN_CONTOH_CM, LEVEL_CONTOH } from "./gerakContoh";
 import { buatPenempelLabel, type IsiLabel } from "./label";
 import { buatLayarLaptop } from "./layarLaptop";
@@ -34,8 +34,9 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   const layar = buatLayarLaptop(bacaWarnaBidang(wadah));
   const alat = buatAlat();
   const orang = buatOrang();
+  alat.alat.updateMatrixWorld(true);
   const { sinyal, alirkan } = buatSinyal(
-    LETAK_ESP32,
+    alat.esp32.getWorldPosition(new Vector3()),
     LETAK_LAPTOP.clone().add(UJUNG_SINYAL),
   );
   panggung.adegan.add(buatRuang(layar.tekstur), alat.alat, orang.orang, sinyal);

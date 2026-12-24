@@ -23,7 +23,7 @@ const DAFTAR_BAGIAN: Bagian[] = [
     pandangan: "kirim",
     judul: "Geraknya dikirim ke laptop",
     isi: [
-      "Papan kecil ESP32 mengirim semua sudut lewat Wi-Fi.",
+      "Papan kecil ESP32 di dalam dudukan mengirim semua sudut lewat Wi-Fi.",
       "Bagian ini masih disiapkan. Untuk sekarang, latihan memakai mouse atau sentuhan.",
     ],
   },
