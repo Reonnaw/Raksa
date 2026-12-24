@@ -7,6 +7,8 @@ export type Ringkasan = {
   /** Tanggal ISO. */
   selesaiPada: string;
   sumber: Sumber;
+  /** Level blok terakhir yang dijalani. */
+  level: number;
   jumlahPercobaan: number;
   jumlahBerhasil: number;
   jarakAkhirCm: number;
@@ -32,7 +34,7 @@ function hitungSimpanganBaku(nilai: number[]): number | null {
 /** null jika belum ada percobaan yang selesai. */
 export function hitungRingkasan(
   hasil: HasilPercobaan[],
-  { selesaiPada, sumber }: { selesaiPada: Date; sumber: Sumber },
+  { selesaiPada, sumber, level }: { selesaiPada: Date; sumber: Sumber; level: number },
 ): Ringkasan | null {
   const jarakAkhirCm = hitungRataRata(hasil.map((satuan) => satuan.jarakAkhirCm));
   if (jarakAkhirCm === null) return null;
@@ -41,6 +43,7 @@ export function hitungRingkasan(
   return {
     selesaiPada: selesaiPada.toISOString(),
     sumber,
+    level,
     jumlahPercobaan: hasil.length,
     jumlahBerhasil: hasil.filter(({ berhasil }) => berhasil).length,
     jarakAkhirCm,
@@ -63,6 +66,7 @@ export function sesuaiRingkasan(isi: unknown): isi is Ringkasan {
     typeof ringkasan.selesaiPada === "string" &&
     !Number.isNaN(Date.parse(ringkasan.selesaiPada)) &&
     sesuaiSumber(ringkasan.sumber) &&
+    typeof ringkasan.level === "number" &&
     typeof ringkasan.jumlahPercobaan === "number" &&
     typeof ringkasan.jumlahBerhasil === "number" &&
     typeof ringkasan.jarakAkhirCm === "number" &&

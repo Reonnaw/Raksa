@@ -85,7 +85,11 @@ function LatihanBerjalan({ kalibrasi, sumber }: PropsLatihanBerjalan) {
   }, [sedangIstirahat, sudahSelesai]);
 
   const akhiriLatihan = () => {
-    const ringkasan = hitungRingkasan(sesi.semuaHasil, { selesaiPada: new Date(), sumber });
+    const ringkasan = hitungRingkasan(sesi.semuaHasil, {
+      selesaiPada: new Date(),
+      sumber,
+      level: sesi.level,
+    });
     setAkhir({ ringkasan, tersimpan: ringkasan !== null && simpan(KUNCI_RINGKASAN, ringkasan) });
   };
 

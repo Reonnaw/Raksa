@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { hitungRingkasan, sesuaiRingkasan } from "../lib/ringkasan";
 import { buatHasilContoh } from "./hasil-contoh";
 
-const KETERANGAN = { selesaiPada: new Date("2026-12-23T10:00:00Z"), sumber: "alat" as const };
+const KETERANGAN = {
+  selesaiPada: new Date("2026-12-23T10:00:00Z"),
+  sumber: "alat" as const,
+  level: 3,
+};
 
 describe("hitungRingkasan", () => {
   it("merangkum hasil dan memakai waktu dari percobaan yang berhasil", () => {
@@ -21,6 +25,7 @@ describe("hitungRingkasan", () => {
     expect(hitungRingkasan(hasil, KETERANGAN)).toEqual({
       selesaiPada: "2026-12-23T10:00:00.000Z",
       sumber: "alat",
+      level: 3,
       jumlahPercobaan: 3,
       jumlahBerhasil: 2,
       jarakAkhirCm: 3,

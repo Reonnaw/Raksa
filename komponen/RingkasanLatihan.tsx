@@ -76,7 +76,7 @@ export function RingkasanLatihan({ judul, ringkasan }: { judul: string; ringkasa
         <div>
           <h2 className="text-2xl">{judul}</h2>
           <p className="text-garis">
-            {waktuSelesai}.{" "}
+            {waktuSelesai}. Level {ringkasan.level}.{" "}
             {ringkasan.sumber === "alat" ? "Data dari alat." : "Data simulasi, bukan dari alat."}
           </p>
         </div>
