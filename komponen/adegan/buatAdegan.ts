@@ -40,8 +40,8 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
 
   /** Tanda minus sendi 2 hanya berarti menekuk ke kiri, jadi tidak ikut ditulis. */
   const tulisLabel = ({ sendi1, sendi2 }: SudutSendi, sudutBadan: number): IsiLabel[] => [
-    { benda: alat.potensiometer1, pandangan: "sendi", teks: `Sendi 1: ${Math.round(sendi1)}°` },
-    { benda: alat.potensiometer2, pandangan: "sendi", teks: `Sendi 2: ${Math.round(Math.abs(sendi2))}°` },
+    { benda: alat.sendi1, pandangan: "sendi", teks: `Sendi 1: ${Math.round(sendi1)}°` },
+    { benda: alat.sendi2, pandangan: "sendi", teks: `Sendi 2: ${Math.round(Math.abs(sendi2))}°` },
     { benda: orang.punggung, pandangan: "badan", teks: `Badan: ${Math.round(sudutBadan)}°` },
     { benda: alat.esp32, pandangan: "kirim", teks: "ESP32" },
   ];
@@ -55,8 +55,8 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
     const { posisi, pemandangan, mencontohkan } = gerak.maju(detik);
     const badanCondong = posisi.sudutBadan > BATAS_CONDONG_DERAJAT;
     const sudutSendi = hitungSudutSendi(posisi);
-    alat.gerakkan(sudutSendi);
-    orang.gerakkan(letakkanDiMeja(posisi, TINGGI_GENGGAMAN_CM), posisi.sudutBadan);
+    const letakTangan = letakkanDiMeja(posisi, TINGGI_GENGGAMAN_CM);
+    alat.gerakkan(sudutSendi, orang.gerakkan(letakTangan, posisi.sudutBadan));
     alirkan(hitungJarak(posisi, tanganSebelumnya), detik);
     tanganSebelumnya = posisi;
     layar.gambar({ pemandangan, level: LEVEL_CONTOH, badanCondong });

@@ -7,8 +7,8 @@ import { SUDUT_DUDUK_TEGAK_DERAJAT } from "@/lib/sumber-simulasi";
 import { majukanPemandangan, PEMANDANGAN_KOSONG } from "../pemandangan";
 import { buatTubuhContoh } from "./tubuhContoh";
 
-/** Sependek ini supaya tangan orang di adegan selalu sampai. */
-export const JANGKAUAN_CONTOH_CM = 20;
+/** Sependek ini supaya tangan selalu sampai dan kereta alat tidak melewati batas putarnya. */
+export const JANGKAUAN_CONTOH_CM = 16;
 /** Level tengah, supaya targetnya cukup jauh untuk terlihat. */
 export const LEVEL_CONTOH = 6;
 /** Patokan kemulusan adegan, karena pengunjung belum mengatur posisi awal. */

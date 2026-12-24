@@ -88,12 +88,15 @@ export function buatOrang() {
   const kiri = buatLengan("lengan kiri", -1, buatTanganRebah());
   orang.add(badan, kanan.lengan, kiri.lengan, ...buatKaki(1), ...buatKaki(-1));
 
-  /** Sudut badan dalam derajat. Positif berarti condong ke meja. */
-  const gerakkan = (tanganKanan: Vector3, sudutBadan: number) => {
+  /**
+   * Sudut badan dalam derajat. Positif berarti condong ke meja.
+   * Mengembalikan arah lengan bawah kanan, yang diikuti kereta alat.
+   */
+  const gerakkan = (tanganKanan: Vector3, sudutBadan: number): number => {
     badan.rotation.x = (-sudutBadan * Math.PI) / 180;
     badan.updateMatrixWorld();
-    kanan.jangkau(badan.localToWorld(BAHU_KANAN.clone()), tanganKanan);
     kiri.jangkau(badan.localToWorld(BAHU_KIRI.clone()), TANGAN_KIRI);
+    return kanan.jangkau(badan.localToWorld(BAHU_KANAN.clone()), tanganKanan);
   };
   return { orang, gerakkan, punggung };
 }

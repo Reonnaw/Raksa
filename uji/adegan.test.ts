@@ -1,10 +1,15 @@
 import {
+  Box3,
   CapsuleGeometry,
   CylinderGeometry,
+  ExtrudeGeometry,
+  MathUtils,
   Mesh,
   Texture,
   Vector3,
+  type BufferGeometry,
   type Object3D,
+  type Vector2,
 } from "three";
 import { describe, expect, it } from "vitest";
 import { buatAlat, letakkanDiMeja, TINGGI_GENGGAMAN_CM } from "../komponen/adegan/alat";
@@ -39,6 +44,25 @@ function kumpulkanMesh(induk: Object3D): Mesh[] {
   return daftar;
 }
 
+function ambilKotak(geometry: BufferGeometry): Box3 {
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  return geometry.boundingBox ?? new Box3();
+}
+
+const tepiTersimpan = new WeakMap<ExtrudeGeometry, Vector2[][]>();
+
+/** Garis tepi potongan triplek beserta lubang-lubangnya. */
+function ambilTepi(geometry: ExtrudeGeometry): Vector2[][] {
+  const tersimpan = tepiTersimpan.get(geometry);
+  if (tersimpan) return tersimpan;
+  const tepi = [geometry.parameters.shapes].flat().flatMap((denah) => {
+    const { shape, holes } = denah.extractPoints(geometry.parameters.options.curveSegments ?? 12);
+    return [shape, ...holes];
+  });
+  tepiTersimpan.set(geometry, tepi);
+  return tepi;
+}
+
 /** Titik wakil sebuah benda beserta tebal bulat di sekelilingnya. */
 function ambilTitikWakil({ geometry, matrixWorld }: Mesh): { titik: Vector3; tebal: number }[] {
   if (geometry instanceof CapsuleGeometry) {
@@ -48,6 +72,18 @@ function ambilTitikWakil({ geometry, matrixWorld }: Mesh): { titik: Vector3; teb
       tebal: radius,
     }));
   }
+  if (geometry instanceof ExtrudeGeometry) {
+    const { min, max } = ambilKotak(geometry);
+    // Sisinya diukur di beberapa tinggi, karena yang menembus bisa saja bagian tengahnya.
+    return LANGKAH.flatMap((bagian) =>
+      ambilTepi(geometry).flatMap((tepi) =>
+        tepi.map(({ x, y }) => ({
+          titik: new Vector3(x, y, MathUtils.lerp(min.z, max.z, bagian)).applyMatrix4(matrixWorld),
+          tebal: 0,
+        })),
+      ),
+    );
+  }
   const letak = geometry.getAttribute("position");
   return Array.from({ length: letak.count }, (_, i) => ({
     titik: new Vector3().fromBufferAttribute(letak, i).applyMatrix4(matrixWorld),
@@ -55,8 +91,34 @@ function ambilTitikWakil({ geometry, matrixWorld }: Mesh): { titik: Vector3; teb
   }));
 }
 
-/** Jarak ke permukaan balok atau tabung, nol jika titiknya ada di dalam. */
-function ukurJarak({ x, y, z }: Vector3, { geometry }: Mesh): number {
+/** Jarak mendatar ke denah potongan triplek, nol jika titiknya ada di atas denah itu. */
+function ukurJarakKeDenah(x: number, y: number, daftarTepi: Vector2[][]): number {
+  let diDalam = false;
+  let terdekat = Infinity;
+  for (const tepi of daftarTepi) {
+    tepi.forEach((a, urutan) => {
+      const b = tepi[(urutan + 1) % tepi.length];
+      const [dx, dy] = [b.x - a.x, b.y - a.y];
+      if (a.y > y !== b.y > y && x < a.x + (dx * (y - a.y)) / dy) diDalam = !diDalam;
+      const bagian = ((x - a.x) * dx + (y - a.y) * dy) / (dx ** 2 + dy ** 2 || 1);
+      const t = Math.min(1, Math.max(0, bagian));
+      terdekat = Math.min(terdekat, Math.hypot(a.x + t * dx - x, a.y + t * dy - y));
+    });
+  }
+  return diDalam ? 0 : terdekat;
+}
+
+/**
+ * Jarak ke permukaan benda, nol jika titiknya ada di dalam.
+ * Selain tabung dan pelat dihitung sebagai kotak.
+ */
+function ukurJarak(titik: Vector3, geometry: BufferGeometry): number {
+  const { x, y, z } = titik;
+  if (geometry instanceof ExtrudeGeometry) {
+    const { min, max } = ambilKotak(geometry);
+    const keAtasAtauBawah = Math.max(0, min.z - z, z - max.z);
+    return Math.hypot(ukurJarakKeDenah(x, y, ambilTepi(geometry)), keAtasAtauBawah);
+  }
   if (geometry instanceof CylinderGeometry) {
     const { radiusTop, height } = geometry.parameters;
     return Math.hypot(
@@ -64,21 +126,32 @@ function ukurJarak({ x, y, z }: Vector3, { geometry }: Mesh): number {
       Math.max(0, Math.abs(y) - height / 2),
     );
   }
-  if (!geometry.boundingBox) geometry.computeBoundingBox();
-  return geometry.boundingBox?.distanceToPoint(new Vector3(x, y, z)) ?? Infinity;
+  return ambilKotak(geometry).distanceToPoint(titik);
+}
+
+function ambilKotakDunia({ geometry, matrixWorld }: Mesh): Box3 {
+  return ambilKotak(geometry).clone().applyMatrix4(matrixWorld);
 }
 
 /** Celah tersempit dalam cm. Nol atau negatif berarti ada yang tembus. */
 function hitungCelah(benda: Object3D, rintangan: Object3D): number {
-  const daftarTitik = kumpulkanMesh(benda).flatMap(ambilTitikWakil);
-  const celahTiapRintangan = kumpulkanMesh(rintangan).map((mesh) => {
-    const keLokal = mesh.matrixWorld.clone().invert();
-    return daftarTitik.reduce((tersempit, { titik, tebal }) => {
-      const jarak = ukurJarak(titik.clone().applyMatrix4(keLokal), mesh);
-      return Math.min(tersempit, jarak - tebal);
-    }, Infinity);
-  });
-  return Math.min(...celahTiapRintangan);
+  const daftarBenda = kumpulkanMesh(benda);
+  let tersempit = Infinity;
+  for (const penghalang of kumpulkanMesh(rintangan)) {
+    const keLokal = penghalang.matrixWorld.clone().invert();
+    const kotakLokal = ambilKotak(penghalang.geometry);
+    for (const mesh of daftarBenda) {
+      // Kotak pembungkus selalu lebih dekat dari bendanya, jadi yang jauh cukup dilewati.
+      const sekitar = ambilKotakDunia(penghalang).expandByScalar(tersempit);
+      if (!sekitar.intersectsBox(ambilKotakDunia(mesh))) continue;
+      for (const { titik, tebal } of ambilTitikWakil(mesh)) {
+        titik.applyMatrix4(keLokal);
+        if (kotakLokal.distanceToPoint(titik) - tebal >= tersempit) continue;
+        tersempit = Math.min(tersempit, ukurJarak(titik, penghalang.geometry) - tebal);
+      }
+    }
+  }
+  return tersempit;
 }
 
 function ambilBagian(induk: Object3D, nama: string): Object3D {
@@ -100,8 +173,8 @@ describe.each([
   const cariCelahTersempit = (benda: Object3D, rintangan: Object3D) =>
     Math.min(
       ...DAFTAR_TITIK.map((titik) => {
-        gerakkanAlat(hitungSudutSendi(titik));
-        gerakkanOrang(letakkanDiMeja(titik, TINGGI_GENGGAMAN_CM), sudutBadan);
+        const letakTangan = letakkanDiMeja(titik, TINGGI_GENGGAMAN_CM);
+        gerakkanAlat(hitungSudutSendi(titik), gerakkanOrang(letakTangan, sudutBadan));
         return hitungCelah(benda, rintangan);
       }),
     );
@@ -113,8 +186,17 @@ describe.each([
     }
   });
 
+  it.each([
+    ["kereta", "batang 2"],
+    ["batang 2", "dudukan"],
+  ])("%s tidak menembus %s", (bagian, rintangan) => {
+    const celah = cariCelahTersempit(ambilBagian(alat, bagian), ambilBagian(alat, rintangan));
+    expect(celah).toBeGreaterThan(0);
+  });
+
   it("alat tidak menembus badan atau laptop", () => {
     expect(cariCelahTersempit(alat, ambilBagian(orang, "dada"))).toBeGreaterThan(0);
-    expect(cariCelahTersempit(alat, laptop)).toBeGreaterThan(0);
+    // Dibalik, karena sisi papan alat hanya punya titik di ujungnya, sedangkan laptop di tengahnya.
+    expect(cariCelahTersempit(laptop, alat)).toBeGreaterThan(0);
   });
 });
