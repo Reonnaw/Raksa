@@ -6,6 +6,7 @@ import {
   SphereGeometry,
   TorusGeometry,
   type BufferGeometry,
+  type Object3D,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -23,6 +24,8 @@ const WARNA_BENDA = {
   baju: "#3b7196",
   celana: "#33495a",
   triplek: "#d0b088",
+  catBiru: "#2e6388",
+  busa: "#7fa3bb",
 } as const;
 
 export type NamaBahan = keyof typeof WARNA_BENDA;
@@ -42,6 +45,12 @@ export function buatBenda(bentuk: BufferGeometry, bahan: NamaBahan): Mesh {
   const benda = new Mesh(bentuk, ambilBahan(bahan));
   benda.castShadow = true;
   benda.receiveShadow = true;
+  return benda;
+}
+
+/** Mengembalikan bendanya lagi, supaya bisa dibuat dan diletakkan dalam satu baris. */
+export function taruh<Benda extends Object3D>(benda: Benda, x: number, y: number, z: number): Benda {
+  benda.position.set(x, y, z);
   return benda;
 }
 

@@ -2,7 +2,7 @@ import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type Texture } 
 import { buatBalok, buatTabung } from "./benda";
 
 export const TINGGI_MEJA_CM = 72;
-const TEBAL_MEJA_CM = 4;
+export const TEBAL_MEJA_CM = 4;
 const KAKI_MEJA = [
   [-56, -1],
   [56, -1],
