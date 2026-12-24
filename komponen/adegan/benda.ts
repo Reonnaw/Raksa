@@ -26,6 +26,7 @@ const WARNA_BENDA = {
   triplek: "#d0b088",
   catBiru: "#2e6388",
   busa: "#7fa3bb",
+  busaPegangan: "#4b6b80",
 } as const;
 
 export type NamaBahan = keyof typeof WARNA_BENDA;
