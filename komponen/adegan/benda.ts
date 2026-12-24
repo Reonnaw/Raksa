@@ -9,7 +9,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-/** Warna benda 3D. Warna pasir sengaja tidak ada, karena hanya untuk target latihan. */
+/** Warna benda 3D. Warna pasir #ecd2a0 sengaja tidak ada, karena hanya untuk target latihan. */
 const WARNA_BENDA = {
   lantai: "#dbe7ee",
   karpet: "#c3d5e0",
@@ -22,6 +22,7 @@ const WARNA_BENDA = {
   rambut: "#b7c0c6",
   baju: "#3b7196",
   celana: "#33495a",
+  triplek: "#d0b088",
 } as const;
 
 export type NamaBahan = keyof typeof WARNA_BENDA;
@@ -37,7 +38,7 @@ export function ambilBahan(nama: NamaBahan): MeshStandardMaterial {
   return bahan;
 }
 
-function buatBenda(bentuk: BufferGeometry, bahan: NamaBahan): Mesh {
+export function buatBenda(bentuk: BufferGeometry, bahan: NamaBahan): Mesh {
   const benda = new Mesh(bentuk, ambilBahan(bahan));
   benda.castShadow = true;
   benda.receiveShadow = true;
