@@ -65,11 +65,15 @@ function ambilTepi(geometry: ExtrudeGeometry): Vector2[][] {
 
 /** Titik wakil sebuah benda beserta tebal bulat di sekelilingnya. */
 function ambilTitikWakil({ geometry, matrixWorld }: Mesh): { titik: Vector3; tebal: number }[] {
-  if (geometry instanceof CapsuleGeometry) {
-    const { radius, height } = geometry.parameters;
+  if (geometry instanceof CapsuleGeometry || geometry instanceof CylinderGeometry) {
+    const { height } = geometry.parameters;
+    const [bawah, atas] =
+      geometry instanceof CapsuleGeometry
+        ? [geometry.parameters.radius, geometry.parameters.radius]
+        : [geometry.parameters.radiusBottom, geometry.parameters.radiusTop];
     return Array.from({ length: 31 }, (_, i) => ({
       titik: new Vector3(0, (i / 30 - 0.5) * height, 0).applyMatrix4(matrixWorld),
-      tebal: radius,
+      tebal: MathUtils.lerp(bawah, atas, i / 30),
     }));
   }
   if (geometry instanceof ExtrudeGeometry) {

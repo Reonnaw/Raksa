@@ -1,12 +1,12 @@
-import { Group, Vector3 } from "three";
+import { MathUtils, Vector3, type Mesh } from "three";
 import { TINGGI_BUSA_PALUNG_CM, TINGGI_GENGGAMAN_CM } from "./alat";
-import { buatBalok, buatBola, buatCincin, buatKapsul } from "./benda";
 import { RADIUS_PEGANGAN_CM } from "./keretaAlat";
+import { buatKulit, type TitikTulang } from "./kulit";
 import { TINGGI_MEJA_CM } from "./ruang";
 
 export type Tangan = {
   /** Sumbu z positif mengarah ke siku. */
-  tangan: Group;
+  tangan: Mesh;
   /** Tempat lengan bawah menyambung, diukur dari titik asal tangan. */
   pergelangan: Vector3;
   /** Siku tidak turun lebih rendah dari ini, diukur dari lantai. */
@@ -14,74 +14,76 @@ export type Tangan = {
 };
 
 export const RADIUS_LENGAN_BAWAH_CM = 3.2;
+export const RADIUS_PERGELANGAN_CM = 2.4;
 
-const RADIUS_JARI_CM = 0.95;
 /** Kulit tidak persis menempel, supaya permukaannya tidak saling menembus. */
-const CELAH_GENGGAMAN_CM = 0.1;
-const RADIUS_LINGKAR_JARI_CM = RADIUS_PEGANGAN_CM + CELAH_GENGGAMAN_CM + RADIUS_JARI_CM;
-const TINGGI_EMPAT_JARI_CM = [-3.4, -1.5, 0.4, 2.3];
-const TINGGI_JEMPOL_CM = 3.4;
+const CELAH_KULIT_CM = 0.1;
 /** Lengan bawah berbaring di palung, sedikit terangkat supaya tidak menembus sisinya. */
 const CELAH_PALUNG_CM = 0.6;
-const BUSUR_JARI_RADIAN = Math.PI * 1.25;
-const BUSUR_JEMPOL_RADIAN = Math.PI * 0.95;
 
-/** Jari melingkar di depan pegangan, sedangkan jempol melingkar di belakangnya. */
-function buatJariMelingkar(tinggi: number, busur: number, arah: "depan" | "belakang"): Group {
-  const jari = new Group();
-  const ujung = buatBola(RADIUS_JARI_CM, "kulit");
-  ujung.position.set(
-    RADIUS_LINGKAR_JARI_CM * Math.cos(busur),
-    RADIUS_LINGKAR_JARI_CM * Math.sin(busur),
-    0,
-  );
-  jari.add(buatCincin(RADIUS_LINGKAR_JARI_CM, RADIUS_JARI_CM, busur, "kulit"), ujung);
-  jari.rotation.x = arah === "depan" ? -Math.PI / 2 : Math.PI / 2;
-  jari.position.y = tinggi;
-  return jari;
+/**
+ * Deretan tulang yang melingkari pegangan. Tiap titik berisi derajat, tinggi, jarak dari sumbu
+ * pegangan, dan radius. Nol derajat ada di kanan pegangan, 90 di depannya.
+ */
+function lingkari(
+  ...daftarTitik: [derajat: number, tinggi: number, jarak: number, radius: number][]
+): TitikTulang[] {
+  return daftarTitik.map(([derajat, tinggi, jarak, radius]) => {
+    const arah = MathUtils.degToRad(derajat);
+    return [jarak * Math.cos(arah), tinggi, -jarak * Math.sin(arah), radius];
+  });
 }
 
 /** Tangan kanan yang menggenggam pegangan tegak. Sumbu pegangan ada di titik asal. */
 export function buatTanganMenggenggam(): Tangan {
-  const tangan = new Group();
-  const genggaman = new Group();
-  // Pangkal telapak menyerong ke tengah supaya bertemu pergelangan di belakang pegangan.
-  genggaman.rotation.y = -0.55;
-  tangan.add(genggaman);
-  const tebalTelapak = 3.2;
-  const telapak = buatBalok([tebalTelapak, 8.7, 6.4], "kulit", 1.5);
-  telapak.position.set(RADIUS_PEGANGAN_CM + CELAH_GENGGAMAN_CM + tebalTelapak / 2, 0, 1);
-  genggaman.add(
-    telapak,
-    ...TINGGI_EMPAT_JARI_CM.map((tinggi) => buatJariMelingkar(tinggi, BUSUR_JARI_RADIAN, "depan")),
-    buatJariMelingkar(TINGGI_JEMPOL_CM, BUSUR_JEMPOL_RADIAN, "belakang"),
-  );
   const sumbuLengan = TINGGI_BUSA_PALUNG_CM + RADIUS_LENGAN_BAWAH_CM + CELAH_PALUNG_CM;
-  return {
-    tangan,
-    pergelangan: new Vector3(0.3, sumbuLengan - TINGGI_GENGGAMAN_CM, 8),
-    tinggiSikuMin: sumbuLengan,
-  };
+  const y = sumbuLengan - TINGGI_GENGGAMAN_CM;
+  const tangan = buatKulit({
+    // Pergelangan, lalu pangkal telunjuk, tengah, manis, kelingking, dan jempol.
+    telapak: [
+      [[0.3, y, 9.5, 2.45], [0.5, y, 6.4, 2.35]],
+      [[0.7, y + 0.7, 6, 1.6], ...lingkari([10, 2.2, 3.5, 1.15])],
+      [[0.9, y + 0.2, 6, 1.7], ...lingkari([14, 0.4, 3.7, 1.2])],
+      [[0.8, y - 0.4, 6, 1.7], ...lingkari([10, -1.4, 3.6, 1.1])],
+      [[0.6, y - 0.8, 6, 1.6], ...lingkari([2, -3, 3.3, 1])],
+      [[0.1, y + 0.7, 5.8, 1.6], ...lingkari([238, 2.7, 3.9, 1.15])],
+    ],
+    jari: [
+      lingkari([10, 2.2, 3.5, 1.1], [92, 2.2, 3.2, 0.9], [140, 2, 3, 0.8], [176, 1.9, 2.9, 0.7]),
+      lingkari([14, 0.4, 3.7, 1.1], [98, 0.4, 3.3, 0.9], [148, 0.2, 3, 0.8], [188, 0.1, 2.9, 0.7]),
+      lingkari([10, -1.4, 3.6, 1], [92, -1.4, 3.2, 0.9], [144, -1.5, 3, 0.8], [184, -1.6, 2.9, 0.7]),
+      lingkari([2, -3, 3.3, 0.9], [78, -3, 3.1, 0.8], [126, -3.1, 3, 0.7], [162, -3.2, 2.8, 0.6]),
+      lingkari([238, 2.7, 3.9, 1.1], [206, 3.3, 3.3, 0.9], [168, 3.5, 3.1, 0.8]),
+    ],
+    ukurHalangan: (x, _, z) => RADIUS_PEGANGAN_CM + CELAH_KULIT_CM - Math.hypot(x, z),
+  });
+  return { tangan, pergelangan: new Vector3(0.3, y, 7), tinggiSikuMin: sumbuLengan };
 }
 
-/** Tangan kiri yang beristirahat di atas meja, telapak menghadap ke bawah. */
+/** Tangan kiri yang beristirahat, telapak menghadap ke bawah. Titik asalnya di permukaan meja. */
 export function buatTanganRebah(): Tangan {
-  const tangan = new Group();
-  const telapak = buatBalok([7.6, 2.6, 8], "kulit", 1.2);
-  tangan.add(telapak);
-  for (const x of [-2.8, -0.95, 0.95, 2.8]) {
-    const jari = buatKapsul(RADIUS_JARI_CM, 4.5, "kulit");
-    jari.rotation.x = Math.PI / 2;
-    jari.position.set(x, -0.2, -5.5);
-    tangan.add(jari);
-  }
-  const jempol = buatKapsul(RADIUS_JARI_CM, 3.5, "kulit");
-  jempol.rotation.set(Math.PI / 2, 0, -0.6);
-  jempol.position.set(4.4, -0.2, -1);
-  tangan.add(jempol);
+  const tangan = buatKulit({
+    // Urutannya sama dengan tangan kanan.
+    telapak: [
+      [[0, 3, 9.5, 2.45], [0, 2.6, 6.4, 2.35]],
+      [[0.8, 2.5, 5.8, 1.6], [2.9, 2.4, -1.6, 1.15]],
+      [[0.3, 2.6, 5.8, 1.7], [1, 2.6, -2.2, 1.2]],
+      [[-0.3, 2.6, 5.8, 1.7], [-1, 2.4, -1.8, 1.15]],
+      [[-0.8, 2.4, 5.8, 1.6], [-2.8, 2, -0.9, 1.05]],
+      [[1, 2.2, 5.2, 1.5], [4.3, 1.6, 2, 1.15]],
+    ],
+    jari: [
+      [[2.9, 2.4, -1.6, 1.1], [3.9, 2.2, -5.5, 1], [4.1, 1.5, -7.6, 0.9], [4.2, 0.9, -9.2, 0.8]],
+      [[1, 2.6, -2.2, 1.1], [1.2, 2.5, -6.6, 1], [1.3, 1.7, -9, 0.9], [1.2, 0.9, -10.7, 0.8]],
+      [[-1, 2.4, -1.8, 1.1], [-1.6, 2.3, -5.9, 1], [-1.8, 1.5, -8.2, 0.9], [-1.9, 0.9, -9.8, 0.8]],
+      [[-2.8, 2, -0.9, 1], [-4.2, 1.8, -3.9, 0.9], [-4.7, 1.3, -5.6, 0.8], [-5, 0.8, -6.9, 0.7]],
+      [[4.3, 1.6, 2, 1.2], [5.8, 1.3, -0.6, 1.1], [6.3, 1, -2.8, 0.9]],
+    ],
+    ukurHalangan: (_, y) => CELAH_KULIT_CM - y,
+  });
   return {
     tangan,
-    pergelangan: new Vector3(0, 2.2, 6),
+    pergelangan: new Vector3(0, 2.7, 7),
     // Supaya lengan baju tidak masuk ke daun meja.
     tinggiSikuMin: TINGGI_MEJA_CM + 6.5,
   };

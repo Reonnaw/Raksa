@@ -8,7 +8,7 @@ const PINGGUL = new Vector3(0, TINGGI_KURSI_CM + 8, LETAK_KURSI_CM - 4);
 /** Diukur dari pinggul, jadi ikut bergerak saat badan condong. */
 const BAHU_KANAN = new Vector3(17, 40, 0);
 const BAHU_KIRI = new Vector3(-17, 40, 0);
-const TANGAN_KIRI = new Vector3(-43, TINGGI_MEJA_CM + 1.5, -5);
+const TANGAN_KIRI = new Vector3(-43, TINGGI_MEJA_CM, -5);
 
 function buatKaki(sisi: SisiBadan): Mesh[] {
   const pangkal = new Vector3(sisi * 9, PINGGUL.y - 1, PINGGUL.z - 4);

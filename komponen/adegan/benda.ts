@@ -4,7 +4,6 @@ import {
   Mesh,
   MeshStandardMaterial,
   SphereGeometry,
-  TorusGeometry,
   type BufferGeometry,
   type Object3D,
 } from "three";
@@ -64,17 +63,17 @@ export function buatBalok(
   return buatBenda(new RoundedBoxGeometry(lebar, tinggi, dalam, 4, lengkung), bahan);
 }
 
-export function buatTabung(radius: number, tinggi: number, bahan: NamaBahan): Mesh {
-  return buatBenda(new CylinderGeometry(radius, radius, tinggi, 40), bahan);
+export function buatTabung(
+  radius: number,
+  tinggi: number,
+  bahan: NamaBahan,
+  radiusAtas = radius,
+): Mesh {
+  return buatBenda(new CylinderGeometry(radiusAtas, radius, tinggi, 40), bahan);
 }
 
 export function buatBola(radius: number, bahan: NamaBahan): Mesh {
   return buatBenda(new SphereGeometry(radius, 32, 24), bahan);
-}
-
-/** Cincin terbuka. Radius diukur sampai tengah tebalnya, busur dalam radian. */
-export function buatCincin(radius: number, tebal: number, busur: number, bahan: NamaBahan): Mesh {
-  return buatBenda(new TorusGeometry(radius, tebal, 12, 32, busur), bahan);
 }
 
 /** Panjang dihitung dari pusat bulatan ujung ke pusat bulatan ujung lainnya. */

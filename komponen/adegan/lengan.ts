@@ -1,6 +1,6 @@
 import { Group, Mesh, Vector3 } from "three";
-import { buatKapsul } from "./benda";
-import { RADIUS_LENGAN_BAWAH_CM, type Tangan } from "./tangan";
+import { buatKapsul, buatTabung } from "./benda";
+import { RADIUS_LENGAN_BAWAH_CM, RADIUS_PERGELANGAN_CM, type Tangan } from "./tangan";
 
 const PANJANG_LENGAN_ATAS_CM = 29;
 /** Dari siku sampai tengah genggaman. */
@@ -39,7 +39,7 @@ function cariSiku(
     .addScaledVector(keLuar, tekukan * Math.sqrt(1 - bagianBawah ** 2));
 }
 
-/** Meletakkan kapsul supaya membentang di antara dua titik. */
+/** Meletakkan ruas supaya membentang di antara dua titik. */
 export function rentangkan(ruas: Mesh, dari: Vector3, ke: Vector3) {
   ruas.position.lerpVectors(dari, ke, 0.5);
   ruas.quaternion.setFromUnitVectors(SUMBU_TEGAK, ke.clone().sub(dari).normalize());
@@ -50,10 +50,11 @@ export function buatLengan(nama: string, sisi: SisiBadan, bentukTangan: Tangan) 
   const lengan = new Group();
   lengan.name = nama;
   const atas = buatKapsul(5, PANJANG_LENGAN_ATAS_CM, "baju");
-  const bawah = buatKapsul(
+  const bawah = buatTabung(
     RADIUS_LENGAN_BAWAH_CM,
     PANJANG_LENGAN_BAWAH_CM - pergelangan.z,
     "kulit",
+    RADIUS_PERGELANGAN_CM,
   );
   const manset = buatKapsul(4.4, 7, "baju");
   lengan.add(atas, bawah, manset, tangan);
