@@ -12,9 +12,13 @@ export const TULISAN_KIRIM_GAGAL: Record<Exclude<StatusKirim, "terkirim">, strin
 };
 
 /** null jika server tidak terjangkau. */
-async function mintaServer(kodeAkses: string, pilihan: RequestInit): Promise<Response | null> {
+async function mintaServer(
+  kodeAkses: string,
+  pilihan?: RequestInit,
+  kueri = "",
+): Promise<Response | null> {
   try {
-    return await fetch("/api/hasil", { ...pilihan, headers: { "x-kode-akses": kodeAkses } });
+    return await fetch(`/api/hasil${kueri}`, { ...pilihan, headers: { "x-kode-akses": kodeAkses } });
   } catch {
     return null;
   }
@@ -57,4 +61,17 @@ export function kirimHasil(hasil: HasilLatihan, kodeAkses: string): Promise<Stat
   const antrean = [...bacaAntrean(), hasil];
   simpan(KUNCI_ANTREAN, antrean);
   return kirimAntrean(kodeAkses, antrean);
+}
+
+/** Daftar kosong jika statusnya bukan "terkirim" atau peserta belum pernah berlatih. */
+export async function ambilRiwayat(
+  peserta: string,
+  kodeAkses: string,
+): Promise<{ status: StatusKirim; daftar: HasilLatihan[] }> {
+  const jawaban = await mintaServer(kodeAkses, undefined, `?peserta=${peserta}`);
+  const isi: unknown = jawaban?.ok ? await jawaban.json().catch(() => null) : null;
+  return {
+    status: bacaStatus(jawaban),
+    daftar: Array.isArray(isi) ? isi.filter(sesuaiHasil) : [],
+  };
 }

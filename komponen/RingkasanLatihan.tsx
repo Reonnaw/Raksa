@@ -15,7 +15,7 @@ function tulisDetik(nilaiMs: number | null): string {
   return nilaiMs === null ? "Belum ada" : tulisAngka(nilaiMs / MS_PER_DETIK, " detik", 1);
 }
 
-function susunBaris(ringkasan: Ringkasan) {
+export function susunBaris(ringkasan: Ringkasan) {
   const { indeksKompensasi } = ringkasan;
   const persenCondong = indeksKompensasi === null ? null : indeksKompensasi * 100;
 
@@ -48,6 +48,10 @@ function susunBaris(ringkasan: Ringkasan) {
   ];
 }
 
+export function tulisWaktuSelesai(selesaiPada: string): string {
+  return new Date(selesaiPada).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
+}
+
 function BagianBerhasil({ jumlahBerhasil, jumlahPercobaan }: Ringkasan) {
   const persen = (jumlahBerhasil / jumlahPercobaan) * 100;
 
@@ -65,18 +69,13 @@ function BagianBerhasil({ jumlahBerhasil, jumlahPercobaan }: Ringkasan) {
 }
 
 export function RingkasanLatihan({ judul, ringkasan }: { judul: string; ringkasan: Ringkasan }) {
-  const waktuSelesai = new Date(ringkasan.selesaiPada).toLocaleString("id-ID", {
-    dateStyle: "long",
-    timeStyle: "short",
-  });
-
   return (
     <section className="overflow-hidden rounded-besar border border-garis bg-kartu lg:grid lg:grid-cols-[2fr_3fr]">
       <div className="flex flex-col justify-between gap-10 bg-teks p-6 text-kartu lg:p-10">
         <div>
           <h2 className="text-2xl">{judul}</h2>
           <p className="text-garis">
-            {waktuSelesai}. Level {ringkasan.level}.{" "}
+            {tulisWaktuSelesai(ringkasan.selesaiPada)}. Level {ringkasan.level}.{" "}
             {ringkasan.sumber === "alat" ? "Data dari alat." : "Data simulasi, bukan dari alat."}
           </p>
         </div>

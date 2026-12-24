@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HasilLatihan } from "../lib/hasil";
-import { kirimAntrean, kirimHasil } from "../lib/kirim-hasil";
+import { ambilRiwayat, kirimAntrean, kirimHasil } from "../lib/kirim-hasil";
 import { hitungRingkasan } from "../lib/ringkasan";
 import { buatHasilContoh } from "./hasil-contoh";
 
@@ -82,5 +82,21 @@ describe("kirimAntrean", () => {
     isi.set("raksa.antrean-hasil", JSON.stringify([{ peserta: "P01" }, "x"]));
     expect(await kirimAntrean("kode")).toBe("terkirim");
     expect(server).not.toHaveBeenCalled();
+  });
+});
+
+describe("ambilRiwayat", () => {
+  it("memberi daftar yang sah dan melewati baris yang bentuknya berbeda", async () => {
+    server.mockResolvedValue(Response.json([buatHasil(1), { peserta: "P01" }]));
+    expect(await ambilRiwayat("P01", "kode")).toEqual({
+      status: "terkirim",
+      daftar: [buatHasil(1)],
+    });
+    expect(server.mock.calls[0][0]).toBe("/api/hasil?peserta=P01");
+  });
+
+  it("tidak menyamakan kegagalan dengan riwayat kosong", async () => {
+    server.mockRejectedValue(new TypeError("offline"));
+    expect((await ambilRiwayat("P01", "kode")).status).toBe("gagal");
   });
 });
