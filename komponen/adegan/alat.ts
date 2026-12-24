@@ -1,7 +1,8 @@
-import { Group, Object3D, Vector3, type Mesh } from "three";
+import { Group, MathUtils, Object3D, Vector3, type Mesh } from "three";
 import {
   PANJANG_BATANG_1_CM,
   PANJANG_BATANG_2_CM,
+  POROS_ALAT_CM,
   type SudutSendi,
   type Titik,
 } from "@/lib/posisi";
@@ -15,10 +16,17 @@ const TINGGI_BATANG_2_CM = TINGGI_BATANG_1_CM + SELISIH_TINGGI_BATANG_CM;
 /** Tempat tangan menggenggam, diukur dari lantai. */
 export const TINGGI_GENGGAMAN_CM = TINGGI_MEJA_CM + 17;
 export const RADIUS_PEGANGAN_CM = 1.7;
+/** Titik awal latihan ada di depan bahu kanan, bukan di depan dada. */
+const GESER_KE_KANAN_CM = 21;
 
 /** Koordinat lib memakai y menjauhi badan, sedangkan adegan memakai z negatif. */
 export function letakkanDiMeja({ x, y }: Titik, tinggi = TINGGI_MEJA_CM): Vector3 {
-  return new Vector3(x, tinggi, -y);
+  return new Vector3(x + GESER_KE_KANAN_CM, tinggi, -y);
+}
+
+/** Kebalikan letakkanDiMeja. */
+export function bacaDariMeja({ x, z }: Vector3): Titik {
+  return { x: x - GESER_KE_KANAN_CM, y: -z };
 }
 
 function buatPotensiometer(): Group {
@@ -53,7 +61,7 @@ function buatPegangan(): Group {
 
 export function buatAlat() {
   const alat = new Group();
-  alat.position.y = TINGGI_MEJA_CM;
+  alat.position.copy(letakkanDiMeja(POROS_ALAT_CM));
   const alas = buatTabung(8, TINGGI_ALAS_CM, "gelap");
   alas.position.y = TINGGI_ALAS_CM / 2;
 
@@ -77,8 +85,8 @@ export function buatAlat() {
   alat.add(alas, sendi1, esp32);
 
   const gerakkan = (sudut: SudutSendi) => {
-    sendi1.rotation.y = (sudut.sendi1 * Math.PI) / 180;
-    sendi2.rotation.y = (sudut.sendi2 * Math.PI) / 180;
+    sendi1.rotation.y = MathUtils.degToRad(sudut.sendi1 - 90);
+    sendi2.rotation.y = MathUtils.degToRad(sudut.sendi2);
   };
   return { alat, gerakkan, potensiometer1, potensiometer2, esp32 };
 }

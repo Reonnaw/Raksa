@@ -5,7 +5,7 @@ import { TITIK_AWAL_CM } from "@/lib/level";
 import { hitungJarak, hitungSudutSendi, type SudutSendi } from "@/lib/posisi";
 import type { Saran } from "@/lib/saran";
 import { bacaWarnaBidang } from "../gambarBidang";
-import { buatAlat, letakkanDiMeja, TINGGI_GENGGAMAN_CM } from "./alat";
+import { bacaDariMeja, buatAlat, letakkanDiMeja, TINGGI_GENGGAMAN_CM } from "./alat";
 import { buatGerakContoh, JANGKAUAN_CONTOH_CM, LEVEL_CONTOH } from "./gerakContoh";
 import { buatPenempelLabel, type IsiLabel } from "./label";
 import { buatLayarLaptop } from "./layarLaptop";
@@ -101,7 +101,7 @@ export function buatAdegan(wadah: HTMLElement, pilihan: PilihanAdegan) {
   const ikutiPenunjuk = (peristiwa: PointerEvent) => {
     const titik = panggung.cariTitikMendatar(peristiwa, TINGGI_GENGGAMAN_CM);
     if (!titik) return;
-    gerak.arahkan(tarikKeKipas({ x: titik.x, y: -titik.z }, TITIK_AWAL_CM, JANGKAUAN_CONTOH_CM));
+    gerak.arahkan(tarikKeKipas(bacaDariMeja(titik), TITIK_AWAL_CM, JANGKAUAN_CONTOH_CM));
     bangunkan();
   };
   const lepaskanTangan = () => {

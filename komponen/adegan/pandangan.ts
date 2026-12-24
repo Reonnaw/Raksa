@@ -2,9 +2,9 @@ import type { SudutPandang } from "./panggung";
 
 export const DAFTAR_PANDANGAN = {
   utuh: { pusat: [0, 33, -16], azimut: 58, elevasi: 34, lebarCm: 206, tinggiCm: 188 },
-  sendi: { pusat: [4, 82, -10], azimut: 128, elevasi: 50, lebarCm: 92, tinggiCm: 84 },
+  sendi: { pusat: [20, 84, -24], azimut: 75, elevasi: 44, lebarCm: 78, tinggiCm: 64 },
   badan: { pusat: [2, 84, 10], azimut: 78, elevasi: 14, lebarCm: 118, tinggiCm: 112 },
-  kirim: { pusat: [-16, 80, -30], azimut: 64, elevasi: 40, lebarCm: 104, tinggiCm: 80 },
+  kirim: { pusat: [-20, 80, -51], azimut: 64, elevasi: 40, lebarCm: 84, tinggiCm: 70 },
   layar: { pusat: [-46, 80, -45], azimut: 62, elevasi: 24, lebarCm: 48, tinggiCm: 43 },
 } satisfies Record<string, SudutPandang>;
 
