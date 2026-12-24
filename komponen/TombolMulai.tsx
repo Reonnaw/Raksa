@@ -1,11 +1,10 @@
 "use client";
 
-import { KUNCI_KALIBRASI, sesuaiKalibrasi } from "@/lib/kalibrasi";
 import { Tombol } from "./Tombol";
-import { useTersimpan } from "./useTersimpan";
+import { useKalibrasiTersimpan } from "./usePengaturan";
 
 export function TombolMulai() {
-  const kalibrasi = useTersimpan(KUNCI_KALIBRASI, sesuaiKalibrasi);
+  const kalibrasi = useKalibrasiTersimpan();
 
   // Belum terbaca: tombolnya tetap ada, karena halaman latihan bisa mengarahkan ke atur posisi.
   if (kalibrasi === undefined) return <Tombol href="/latihan">Mulai latihan</Tombol>;

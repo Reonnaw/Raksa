@@ -6,12 +6,13 @@ import {
   hitungKemajuanDuduk,
   JANGKAUAN_MAKS_CM,
   KALIBRASI_BARU,
-  KUNCI_KALIBRASI,
   majukanKalibrasi,
+  pilihKunciKalibrasi,
   type KeadaanKalibrasi,
 } from "@/lib/kalibrasi";
 import { hitungSparc } from "@/lib/kemulusan";
 import { buatAturanPercobaan, LEVEL_TERENDAH } from "@/lib/level";
+import type { Pengaturan } from "@/lib/pengaturan";
 import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
 import type { SampelGerak } from "@/lib/profil-kecepatan";
@@ -19,6 +20,7 @@ import { pilihPetunjukGerak, type Saran } from "@/lib/saran";
 import { AreaLatihan } from "./AreaLatihan";
 import { LangkahKalibrasi } from "./LangkahKalibrasi";
 import { Tombol } from "./Tombol";
+import { usePengaturan } from "./usePengaturan";
 import { usePercobaan } from "./usePercobaan";
 
 function pilihPetunjuk(
@@ -61,7 +63,7 @@ function petunjukBerubah(lama: KeadaanKalibrasi, baru: KeadaanKalibrasi): boolea
   );
 }
 
-function useKalibrasi() {
+function useKalibrasi(pengaturan: Pengaturan) {
   const keadaanRef = useRef(KALIBRASI_BARU);
   const [keadaanTampil, setKeadaanTampil] = useState(KALIBRASI_BARU);
   const [tersimpan, setTersimpan] = useState(false);
@@ -75,7 +77,9 @@ function useKalibrasi() {
     if (keadaanRef.current.tahap !== "gerak") return;
 
     const baru = catatGerakAwal(keadaanRef.current, berhasil ? hitungSparc(rekaman) : null);
-    if (baru.tahap === "selesai") setTersimpan(simpan(KUNCI_KALIBRASI, baru.kalibrasi));
+    if (baru.tahap === "selesai") {
+      setTersimpan(simpan(pilihKunciKalibrasi(pengaturan), baru.kalibrasi));
+    }
     gantiKeadaan(baru);
   };
 
@@ -126,7 +130,7 @@ function useKalibrasi() {
   };
 }
 
-export function AlurKalibrasi() {
+function KalibrasiBerjalan({ pengaturan }: { pengaturan: Pengaturan }) {
   const {
     keadaanTampil,
     tersimpan,
@@ -134,7 +138,7 @@ export function AlurKalibrasi() {
     targetTampil,
     teruskanSampel,
     ulangiKalibrasi,
-  } = useKalibrasi();
+  } = useKalibrasi(pengaturan);
 
   return (
     <AreaLatihan
@@ -154,4 +158,9 @@ export function AlurKalibrasi() {
       </div>
     </AreaLatihan>
   );
+}
+
+export function AlurKalibrasi() {
+  const pengaturan = usePengaturan();
+  return pengaturan && <KalibrasiBerjalan pengaturan={pengaturan} />;
 }

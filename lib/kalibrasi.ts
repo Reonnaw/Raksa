@@ -1,10 +1,10 @@
 import { hitungRataRata } from "./keputusan-level";
 import { TITIK_AWAL_CM } from "./level";
+import type { Pengaturan } from "./pengaturan";
 import { RADIUS_TITIK_AWAL_CM } from "./percobaan";
 import { hitungJarak } from "./posisi";
 import type { SampelGerak } from "./profil-kecepatan";
 
-export const KUNCI_KALIBRASI = "raksa.kalibrasi";
 export const JUMLAH_GERAK_AWAL = 3;
 const LAMA_REKAM_DUDUK_MS = 1500;
 const JANGKAUAN_MIN_CM = 8;
@@ -18,6 +18,11 @@ export type Kalibrasi = {
   /** Nilai tengah SPARC dari gerak percobaan. */
   sparcAwal: number;
 };
+
+/** Jangkauan dan kehalusan mouse tidak berlaku untuk alat, begitu juga milik peserta lain. */
+export function pilihKunciKalibrasi({ sumber, peserta }: Pengaturan): string {
+  return `raksa.kalibrasi.${sumber}.${peserta}`;
+}
 
 type RekamDuduk = { tahap: "duduk"; rekaman: SampelGerak[] };
 

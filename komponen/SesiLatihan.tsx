@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
-import { KUNCI_KALIBRASI, sesuaiKalibrasi, type Kalibrasi } from "@/lib/kalibrasi";
+import type { Kalibrasi } from "@/lib/kalibrasi";
 import { buatAturanPercobaan } from "@/lib/level";
 import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
@@ -14,8 +14,8 @@ import { LayarIstirahat } from "./LayarIstirahat";
 import { LayarSelesai } from "./LayarSelesai";
 import { PanelLatihan } from "./PanelLatihan";
 import { Tombol } from "./Tombol";
+import { useKalibrasiTersimpan } from "./usePengaturan";
 import { usePercobaan } from "./usePercobaan";
-import { useTersimpan } from "./useTersimpan";
 
 /** Waktu sampel melompat saat tab disembunyikan, jadi percobaan yang berjalan diulang. */
 function useSaatTabDisembunyikan(jalankan: () => void) {
@@ -112,7 +112,7 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
 }
 
 export function SesiLatihan() {
-  const kalibrasi = useTersimpan(KUNCI_KALIBRASI, sesuaiKalibrasi);
+  const kalibrasi = useKalibrasiTersimpan();
 
   if (kalibrasi === undefined) return null;
   if (kalibrasi === null) {
