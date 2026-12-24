@@ -9,6 +9,7 @@ const DAFTAR_HALAMAN = [
   { href: "/", nama: "Beranda" },
   { href: "/kalibrasi", nama: "Atur posisi" },
   { href: "/latihan", nama: "Latihan" },
+  { href: "/pengaturan", nama: "Pengaturan" },
 ] as const;
 
 export function Navigasi() {
