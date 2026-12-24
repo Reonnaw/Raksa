@@ -72,7 +72,8 @@ function buatBadan() {
   leher.position.y = 47;
   const kepala = buatKepala();
   kepala.position.set(0, 62, -2);
-  kepala.rotation.set(0.12, -0.12, 0);
+  // Menoleh sedikit ke laptop di kiri alat.
+  kepala.rotation.set(0.12, 0.12, 0);
   // Hanya penanda, tempat label sudut badan menempel.
   const punggung = new Object3D();
   punggung.position.set(0, 29, 10.5);

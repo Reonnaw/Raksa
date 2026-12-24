@@ -12,15 +12,12 @@ import { buatLayarLaptop } from "./layarLaptop";
 import { buatOrang } from "./orang";
 import { buatPemanduKamera, type NamaPandangan } from "./pandangan";
 import { buatPanggung } from "./panggung";
-import { buatRuang, LETAK_LAPTOP } from "./ruang";
+import { buatRuang, SISI_LAPTOP } from "./ruang";
 import { buatSinyal } from "./sinyal";
 
 /** Gambar berhenti diperbarui setelah selama ini tanpa gerakan, supaya hemat daya. */
 const JEDA_SEBELUM_DIAM_MS = 2500;
 const LANGKAH_MAKS_DETIK = 0.1;
-
-/** Sudut kiri papan ketik, supaya titik data tidak menutupi layar. */
-const UJUNG_SINYAL = new Vector3(-14, 2, 12);
 
 type PilihanAdegan = {
   /** Kamera langsung berpindah dan contoh gerak tidak diputar sendiri. */
@@ -37,7 +34,7 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   alat.alat.updateMatrixWorld(true);
   const { sinyal, alirkan } = buatSinyal(
     alat.esp32.getWorldPosition(new Vector3()),
-    LETAK_LAPTOP.clone().add(UJUNG_SINYAL),
+    SISI_LAPTOP,
   );
   panggung.adegan.add(buatRuang(layar.tekstur), alat.alat, orang.orang, sinyal);
 

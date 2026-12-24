@@ -5,7 +5,7 @@ export const DAFTAR_PANDANGAN = {
   sendi: { pusat: [4, 82, -10], azimut: 128, elevasi: 50, lebarCm: 92, tinggiCm: 84 },
   badan: { pusat: [2, 84, 10], azimut: 78, elevasi: 14, lebarCm: 118, tinggiCm: 112 },
   kirim: { pusat: [-16, 80, -30], azimut: 64, elevasi: 40, lebarCm: 104, tinggiCm: 80 },
-  layar: { pusat: [0, 85, -58], azimut: 32, elevasi: 16, lebarCm: 58, tinggiCm: 46 },
+  layar: { pusat: [-46, 80, -45], azimut: 62, elevasi: 24, lebarCm: 48, tinggiCm: 43 },
 } satisfies Record<string, SudutPandang>;
 
 export type NamaPandangan = keyof typeof DAFTAR_PANDANGAN;

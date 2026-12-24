@@ -4,25 +4,30 @@ import { buatBalok, buatTabung } from "./benda";
 export const TINGGI_MEJA_CM = 72;
 const TEBAL_MEJA_CM = 4;
 const KAKI_MEJA = [
-  [-52, -1],
-  [52, -1],
-  [-52, -66],
-  [52, -66],
+  [-56, -1],
+  [56, -1],
+  [-56, -66],
+  [56, -66],
 ] as const;
 
 export const TINGGI_KURSI_CM = 44;
 /** Cukup mundur supaya badan yang condong tidak menyentuh alat. */
 export const LETAK_KURSI_CM = 33;
-export const LEBAR_LAYAR_CM = 38;
-export const TINGGI_LAYAR_CM = 24;
-/** Letak engsel layar. */
-export const LETAK_LAPTOP = new Vector3(2, TINGGI_MEJA_CM, -58);
-const PUTARAN_LAPTOP_RADIAN = 0.35;
+/** Seukuran laptop 14 inci, supaya muat di kiri alat. */
+export const LEBAR_LAYAR_CM = 30;
+export const TINGGI_LAYAR_CM = 19;
+/** Letak engsel layar. Laptop diputar sampai layarnya menghadap pengguna. */
+const LETAK_LAPTOP = new Vector3(-43, TINGGI_MEJA_CM, -48);
+const PUTARAN_LAPTOP_RADIAN = 0.42;
+/** Sisi laptop yang dekat dengan alat, tempat titik data masuk. */
+export const SISI_LAPTOP = new Vector3(LEBAR_LAYAR_CM / 2, 2, 11)
+  .applyAxisAngle(new Vector3(0, 1, 0), PUTARAN_LAPTOP_RADIAN)
+  .add(LETAK_LAPTOP);
 const RADIAN_LAYAR_REBAH = 0.2;
 
 export function buatMeja(): Group {
   const meja = new Group();
-  const daun = buatBalok([118, TEBAL_MEJA_CM, 78], "kayu", 1.8);
+  const daun = buatBalok([126, TEBAL_MEJA_CM, 78], "kayu", 1.8);
   daun.position.set(0, TINGGI_MEJA_CM - TEBAL_MEJA_CM / 2, -33);
   meja.add(daun);
 
@@ -48,12 +53,12 @@ function buatKursi(): Group {
 }
 
 /** Titik asalnya di engsel layar, tepat di atas meja. */
-function buatLaptop(teksturLayar: Texture): Group {
+export function buatLaptop(teksturLayar: Texture): Group {
   const laptop = new Group();
-  const papanKetik = buatBalok([LEBAR_LAYAR_CM + 2, 1.6, 25], "logam", 0.7);
-  papanKetik.position.set(0, 0.8, 12.5);
-  const tutsHuruf = buatBalok([LEBAR_LAYAR_CM - 4, 0.4, 11], "gelap", 0.2);
-  tutsHuruf.position.set(0, 1.7, 8.5);
+  const papanKetik = buatBalok([LEBAR_LAYAR_CM + 2, 1.6, 22], "logam", 0.7);
+  papanKetik.position.set(0, 0.8, 11);
+  const tutsHuruf = buatBalok([LEBAR_LAYAR_CM - 4, 0.4, 10], "gelap", 0.2);
+  tutsHuruf.position.set(0, 1.7, 7.5);
 
   const tutup = new Group();
   const bingkai = buatBalok([LEBAR_LAYAR_CM + 2, TINGGI_LAYAR_CM + 2.4, 1.2], "gelap", 0.5);

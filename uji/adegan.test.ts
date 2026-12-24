@@ -1,9 +1,16 @@
-import { BoxGeometry, CapsuleGeometry, CylinderGeometry, Mesh, Vector3, type Object3D } from "three";
+import {
+  CapsuleGeometry,
+  CylinderGeometry,
+  Mesh,
+  Texture,
+  Vector3,
+  type Object3D,
+} from "three";
 import { describe, expect, it } from "vitest";
 import { buatAlat, letakkanDiMeja, TINGGI_GENGGAMAN_CM } from "../komponen/adegan/alat";
 import { JANGKAUAN_CONTOH_CM } from "../komponen/adegan/gerakContoh";
 import { buatOrang } from "../komponen/adegan/orang";
-import { buatMeja } from "../komponen/adegan/ruang";
+import { buatLaptop, buatMeja } from "../komponen/adegan/ruang";
 import { LUAS_KIPAS_RADIAN } from "../lib/bidang";
 import { TITIK_AWAL_CM } from "../lib/level";
 import { hitungSudutSendi, type Titik } from "../lib/posisi";
@@ -87,6 +94,7 @@ describe.each([
   const { alat, gerakkan: gerakkanAlat } = buatAlat();
   const { orang, gerakkan: gerakkanOrang } = buatOrang();
   const meja = buatMeja();
+  const laptop = buatLaptop(new Texture());
 
   /** Celah tersempit di antara semua letak tangan. */
   const cariCelahTersempit = (benda: Object3D, rintangan: Object3D) =>
@@ -98,14 +106,15 @@ describe.each([
       }),
     );
 
-  it.each(["lengan kanan", "lengan kiri"])("%s tidak menembus alat atau meja", (nama) => {
+  it.each(["lengan kanan", "lengan kiri"])("%s tidak menembus alat, meja, atau laptop", (nama) => {
     const lengan = ambilBagian(orang, nama);
-    expect(cariCelahTersempit(lengan, alat)).toBeGreaterThan(0);
-    expect(cariCelahTersempit(lengan, meja)).toBeGreaterThan(0);
+    for (const rintangan of [alat, meja, laptop]) {
+      expect(cariCelahTersempit(lengan, rintangan)).toBeGreaterThan(0);
+    }
   });
 
-  it("badan tidak menembus alat", () => {
-    const dada = ambilBagian(orang, "dada");
-    expect(cariCelahTersempit(alat, dada)).toBeGreaterThan(0);
+  it("alat tidak menembus badan atau laptop", () => {
+    expect(cariCelahTersempit(alat, ambilBagian(orang, "dada"))).toBeGreaterThan(0);
+    expect(cariCelahTersempit(alat, laptop)).toBeGreaterThan(0);
   });
 });

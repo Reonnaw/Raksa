@@ -1,14 +1,14 @@
 import { Group, QuadraticBezierCurve3, Vector3 } from "three";
 import { buatBola } from "./benda";
 
-const JUMLAH_TITIK = 7;
+const JUMLAH_TITIK = 4;
 /** Tangan bergerak sejauh ini supaya satu titik sampai dari ESP32 ke laptop. */
-const GERAK_PER_JALUR_CM = 24;
+const GERAK_PER_JALUR_CM = 12;
 const LAJU_PENUH_CM_PER_DETIK = 12;
 
 /** Titik data dari ESP32 ke laptop. Hanya mengalir saat tangan bergerak. */
 export function buatSinyal(dari: Vector3, ke: Vector3) {
-  const puncak = dari.clone().lerp(ke, 0.5).add(new Vector3(0, 26, 0));
+  const puncak = dari.clone().lerp(ke, 0.5).add(new Vector3(0, 8, 0));
   const jalur = new QuadraticBezierCurve3(dari, puncak, ke);
   const sinyal = new Group();
   const daftarTitik = Array.from({ length: JUMLAH_TITIK }, () => buatBola(1, "gelap"));
