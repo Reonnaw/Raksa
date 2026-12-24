@@ -3,6 +3,7 @@ import {
   periksaSyarat,
   type HasilPercobaan,
 } from "@/lib/keputusan-level";
+import type { Sumber } from "@/lib/pengaturan";
 import type { Sesi } from "@/lib/sesi";
 import { DaftarSyarat } from "./DaftarSyarat";
 import { IkonStatus } from "./IkonStatus";
@@ -12,6 +13,7 @@ import { Tombol } from "./Tombol";
 
 type PropsPanelLatihan = {
   sesi: Sesi;
+  sumber: Sumber;
   sparcAwal: number;
   dijeda: boolean;
   badanCondong: boolean;
@@ -47,6 +49,7 @@ function UrutanPercobaan({ hasilBlok }: { hasilBlok: HasilPercobaan[] }) {
 
 export function PanelLatihan({
   sesi: { level, hasilBlok },
+  sumber,
   sparcAwal,
   dijeda,
   badanCondong,
@@ -77,16 +80,18 @@ export function PanelLatihan({
       <div className="space-y-5">
         <h3 className="mb-3 font-bold">Syarat naik level</h3>
         <DaftarSyarat syarat={hasilBlok.length > 0 ? periksaSyarat(hasilBlok, sparcAwal) : null} />
-        <label className="flex cursor-pointer items-center gap-4 border-t border-garis pt-5">
-          <SosokBadan condong={badanCondong} />
-          <span className="flex-1 leading-snug">Simulasikan badan condong</span>
-          <input
-            type="checkbox"
-            className="size-7 shrink-0 accent-aksen"
-            checked={badanCondong}
-            onChange={(peristiwa) => onGantiBadanCondong(peristiwa.target.checked)}
-          />
-        </label>
+        {sumber === "simulasi" && (
+          <label className="flex cursor-pointer items-center gap-4 border-t border-garis pt-5">
+            <SosokBadan condong={badanCondong} />
+            <span className="flex-1 leading-snug">Simulasikan badan condong</span>
+            <input
+              type="checkbox"
+              className="size-7 shrink-0 accent-aksen"
+              checked={badanCondong}
+              onChange={(peristiwa) => onGantiBadanCondong(peristiwa.target.checked)}
+            />
+          </label>
+        )}
       </div>
     </div>
   );

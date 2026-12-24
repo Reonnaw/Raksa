@@ -1,8 +1,17 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import type { Sumber } from "@/lib/pengaturan";
 import type { SampelGerak } from "@/lib/profil-kecepatan";
 import type { Saran } from "@/lib/saran";
+import { mulaiSumberAlat, TULISAN_STATUS_ALAT, type StatusAlat } from "@/lib/sumber-alat";
 import { mulaiSumberSimulasi } from "@/lib/sumber-simulasi";
 import { bacaWarnaBidang, gambarBidang } from "./gambarBidang";
 import { IkonStatus } from "./IkonStatus";
@@ -11,7 +20,10 @@ import type { Pemandangan } from "./pemandangan";
 type PropsAreaLatihan = {
   /** Diubah lewat ref supaya gerakan tidak memicu render React. */
   pemandanganRef: RefObject<Pemandangan>;
+  sumber: Sumber;
   onSampel: (sampel: SampelGerak) => void;
+  /** Dipanggil saat data alat yang sedang mengalir berhenti. */
+  onPutus: () => void;
   petunjuk: string;
   saran: Saran | null;
   badanCondong?: boolean;
@@ -45,14 +57,18 @@ function PapanPetunjuk({ petunjuk, saran }: Pick<PropsAreaLatihan, "petunjuk" | 
 
 export function AreaLatihan({
   pemandanganRef,
+  sumber,
   onSampel,
+  onPutus,
   petunjuk,
   saran,
   badanCondong = false,
   children,
 }: PropsAreaLatihan) {
   const kanvasRef = useRef<HTMLCanvasElement>(null);
+  const [statusAlat, setStatusAlat] = useState<StatusAlat>("menyambung");
   const terimaSampel = useEffectEvent(onSampel);
+  const saatPutus = useEffectEvent(onPutus);
   const apakahBadanCondong = useEffectEvent(() => badanCondong);
 
   useEffect(() => {
@@ -61,11 +77,18 @@ export function AreaLatihan({
     if (!kanvas || !ctx) return;
 
     const warna = bacaWarnaBidang(kanvas);
-    const hentikanSumber = mulaiSumberSimulasi(
-      kanvas,
-      (sampel) => terimaSampel(sampel),
-      () => apakahBadanCondong(),
-    );
+    const hentikanSumber =
+      sumber === "alat"
+        ? mulaiSumberAlat({
+            terimaSampel: (sampel) => terimaSampel(sampel),
+            gantiStatus: setStatusAlat,
+            saatPutus: () => saatPutus(),
+          })
+        : mulaiSumberSimulasi(
+            kanvas,
+            (sampel) => terimaSampel(sampel),
+            () => apakahBadanCondong(),
+          );
     let bingkai = 0;
     const gambarUlang = () => {
       gambarBidang(ctx, pemandanganRef.current, warna);
@@ -77,17 +100,22 @@ export function AreaLatihan({
       hentikanSumber();
       cancelAnimationFrame(bingkai);
     };
-  }, [pemandanganRef]);
+  }, [pemandanganRef, sumber]);
+
+  const alatBelumSiap = sumber === "alat" && statusAlat !== "aktif";
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
       <div className="shrink-0 overflow-hidden rounded-besar bg-lembut lg:w-[min(100%-22rem,(100dvh-13.75rem)*4/3)]">
-        <PapanPetunjuk petunjuk={petunjuk} saran={saran} />
+        <PapanPetunjuk
+          petunjuk={alatBelumSiap ? TULISAN_STATUS_ALAT[statusAlat] : petunjuk}
+          saran={alatBelumSiap ? null : saran}
+        />
         <canvas
           ref={kanvasRef}
           role="img"
           aria-label="Area latihan. Titik awal ada di bawah, target muncul di atasnya."
-          className="aspect-4/3 w-full cursor-none touch-none"
+          className={`aspect-4/3 w-full ${sumber === "simulasi" ? "cursor-none touch-none" : ""}`}
         />
       </div>
       <div className="@container min-w-0 flex-1 space-y-6 rounded-besar border border-garis bg-kartu p-5 lg:p-6">

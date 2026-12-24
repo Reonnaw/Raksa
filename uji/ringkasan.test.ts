@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hitungRingkasan, sesuaiRingkasan } from "../lib/ringkasan";
 import { buatHasilContoh } from "./hasil-contoh";
 
-const SELESAI_PADA = new Date("2026-12-23T10:00:00Z");
+const KETERANGAN = { selesaiPada: new Date("2026-12-23T10:00:00Z"), sumber: "alat" as const };
 
 describe("hitungRingkasan", () => {
   it("merangkum hasil dan memakai waktu dari percobaan yang berhasil", () => {
@@ -18,9 +18,9 @@ describe("hitungRingkasan", () => {
       }),
     ];
 
-    expect(hitungRingkasan(hasil, SELESAI_PADA)).toEqual({
+    expect(hitungRingkasan(hasil, KETERANGAN)).toEqual({
       selesaiPada: "2026-12-23T10:00:00.000Z",
-      sumber: "simulasi",
+      sumber: "alat",
       jumlahPercobaan: 3,
       jumlahBerhasil: 2,
       jarakAkhirCm: 3,
@@ -32,18 +32,18 @@ describe("hitungRingkasan", () => {
   });
 
   it("mengosongkan variasi waktu jika hanya satu percobaan berhasil", () => {
-    expect(hitungRingkasan([buatHasilContoh()], SELESAI_PADA)?.variasiWaktuMs).toBeNull();
+    expect(hitungRingkasan([buatHasilContoh()], KETERANGAN)?.variasiWaktuMs).toBeNull();
   });
 
   it("memberi null tanpa percobaan", () => {
-    expect(hitungRingkasan([], SELESAI_PADA)).toBeNull();
+    expect(hitungRingkasan([], KETERANGAN)).toBeNull();
   });
 });
 
 describe("sesuaiRingkasan", () => {
   it("menerima ringkasan yang disimpan dan menolak bentuk lain", () => {
     const tersimpan: unknown = JSON.parse(
-      JSON.stringify(hitungRingkasan([buatHasilContoh()], SELESAI_PADA)),
+      JSON.stringify(hitungRingkasan([buatHasilContoh()], KETERANGAN)),
     );
     expect(sesuaiRingkasan(tersimpan)).toBe(true);
     expect(sesuaiRingkasan({ ...Object(tersimpan), selesaiPada: "kemarin" })).toBe(false);

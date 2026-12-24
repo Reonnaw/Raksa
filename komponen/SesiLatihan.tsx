@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
 import type { Kalibrasi } from "@/lib/kalibrasi";
 import { buatAturanPercobaan } from "@/lib/level";
+import type { Sumber } from "@/lib/pengaturan";
 import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
 import { hitungRingkasan, KUNCI_RINGKASAN } from "@/lib/ringkasan";
@@ -14,7 +15,7 @@ import { LayarIstirahat } from "./LayarIstirahat";
 import { LayarSelesai } from "./LayarSelesai";
 import { PanelLatihan } from "./PanelLatihan";
 import { Tombol } from "./Tombol";
-import { useKalibrasiTersimpan } from "./usePengaturan";
+import { useKalibrasiTersimpan, usePengaturan } from "./usePengaturan";
 import { usePercobaan } from "./usePercobaan";
 
 /** Waktu sampel melompat saat tab disembunyikan, jadi percobaan yang berjalan diulang. */
@@ -59,6 +60,7 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
   const area = {
     pemandanganRef,
     onSampel: terimaSampel,
+    onPutus: () => gantiJeda(true),
     petunjuk: dijeda
       ? "Latihan dijeda. Istirahat selama yang kamu perlu."
       : pilihPetunjukGerak(targetTampil),
@@ -68,7 +70,9 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
   return { sesi, dijeda, gantiJeda, lanjutBlok, area };
 }
 
-function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
+type PropsLatihanBerjalan = { kalibrasi: Kalibrasi; sumber: Sumber };
+
+function LatihanBerjalan({ kalibrasi, sumber }: PropsLatihanBerjalan) {
   const [akhir, setAkhir] = useState<ComponentProps<typeof LayarSelesai> | null>(null);
   const [badanCondong, setBadanCondong] = useState(false);
   const { sesi, dijeda, gantiJeda, lanjutBlok, area } = useLatihan(kalibrasi);
@@ -81,7 +85,7 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
   }, [sedangIstirahat, sudahSelesai]);
 
   const akhiriLatihan = () => {
-    const ringkasan = hitungRingkasan(sesi.semuaHasil, new Date());
+    const ringkasan = hitungRingkasan(sesi.semuaHasil, { selesaiPada: new Date(), sumber });
     setAkhir({ ringkasan, tersimpan: ringkasan !== null && simpan(KUNCI_RINGKASAN, ringkasan) });
   };
 
@@ -97,9 +101,10 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
     );
   }
   return (
-    <AreaLatihan {...area} badanCondong={badanCondong}>
+    <AreaLatihan {...area} sumber={sumber} badanCondong={badanCondong}>
       <PanelLatihan
         sesi={sesi}
+        sumber={sumber}
         sparcAwal={kalibrasi.sparcAwal}
         dijeda={dijeda}
         badanCondong={badanCondong}
@@ -112,9 +117,10 @@ function LatihanBerjalan({ kalibrasi }: { kalibrasi: Kalibrasi }) {
 }
 
 export function SesiLatihan() {
+  const pengaturan = usePengaturan();
   const kalibrasi = useKalibrasiTersimpan();
 
-  if (kalibrasi === undefined) return null;
+  if (pengaturan === undefined || kalibrasi === undefined) return null;
   if (kalibrasi === null) {
     return (
       <section className="grid items-center gap-8 lg:min-h-[calc(100dvh-7.75rem)] lg:grid-cols-[2fr_3fr] lg:gap-12">
@@ -129,5 +135,5 @@ export function SesiLatihan() {
       </section>
     );
   }
-  return <LatihanBerjalan kalibrasi={kalibrasi} />;
+  return <LatihanBerjalan kalibrasi={kalibrasi} sumber={pengaturan.sumber} />;
 }

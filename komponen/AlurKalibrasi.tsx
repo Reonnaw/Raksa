@@ -119,6 +119,10 @@ function useKalibrasi(pengaturan: Pengaturan) {
     perbaruiPemandangan({ jangkauanCm: null });
     gantiKeadaan(KALIBRASI_BARU);
   };
+  /** Jam alat bisa mulai dari awal, jadi rekaman yang belum selesai tidak bisa dilanjutkan. */
+  const saatPutus = () => {
+    if (keadaanRef.current.tahap !== "selesai") ulangiKalibrasi();
+  };
 
   return {
     keadaanTampil,
@@ -126,6 +130,7 @@ function useKalibrasi(pengaturan: Pengaturan) {
     pemandanganRef,
     targetTampil,
     teruskanSampel,
+    saatPutus,
     ulangiKalibrasi,
   };
 }
@@ -137,13 +142,16 @@ function KalibrasiBerjalan({ pengaturan }: { pengaturan: Pengaturan }) {
     pemandanganRef,
     targetTampil,
     teruskanSampel,
+    saatPutus,
     ulangiKalibrasi,
   } = useKalibrasi(pengaturan);
 
   return (
     <AreaLatihan
       pemandanganRef={pemandanganRef}
+      sumber={pengaturan.sumber}
       onSampel={teruskanSampel}
+      onPutus={saatPutus}
       {...pilihPetunjuk(keadaanTampil, targetTampil, tersimpan)}
     >
       <h1>Atur posisi awal</h1>

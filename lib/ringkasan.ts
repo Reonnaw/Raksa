@@ -1,11 +1,12 @@
 import { hitungRataRata, type HasilPercobaan } from "./keputusan-level";
+import { sesuaiSumber, type Sumber } from "./pengaturan";
 
 export const KUNCI_RINGKASAN = "raksa.ringkasan-terakhir";
 
 export type Ringkasan = {
   /** Tanggal ISO. */
   selesaiPada: string;
-  sumber: "simulasi";
+  sumber: Sumber;
   jumlahPercobaan: number;
   jumlahBerhasil: number;
   jarakAkhirCm: number;
@@ -29,14 +30,17 @@ function hitungSimpanganBaku(nilai: number[]): number | null {
 }
 
 /** null jika belum ada percobaan yang selesai. */
-export function hitungRingkasan(hasil: HasilPercobaan[], selesaiPada: Date): Ringkasan | null {
+export function hitungRingkasan(
+  hasil: HasilPercobaan[],
+  { selesaiPada, sumber }: { selesaiPada: Date; sumber: Sumber },
+): Ringkasan | null {
   const jarakAkhirCm = hitungRataRata(hasil.map((satuan) => satuan.jarakAkhirCm));
   if (jarakAkhirCm === null) return null;
 
   const waktuGerak = buangNull(hasil.map(({ waktuGerakMs }) => waktuGerakMs));
   return {
     selesaiPada: selesaiPada.toISOString(),
-    sumber: "simulasi",
+    sumber,
     jumlahPercobaan: hasil.length,
     jumlahBerhasil: hasil.filter(({ berhasil }) => berhasil).length,
     jarakAkhirCm,
@@ -58,7 +62,7 @@ export function sesuaiRingkasan(isi: unknown): isi is Ringkasan {
   return (
     typeof ringkasan.selesaiPada === "string" &&
     !Number.isNaN(Date.parse(ringkasan.selesaiPada)) &&
-    ringkasan.sumber === "simulasi" &&
+    sesuaiSumber(ringkasan.sumber) &&
     typeof ringkasan.jumlahPercobaan === "number" &&
     typeof ringkasan.jumlahBerhasil === "number" &&
     typeof ringkasan.jarakAkhirCm === "number" &&
