@@ -1,4 +1,4 @@
-import { Group, Mesh, SphereGeometry, Vector3 } from "three";
+import { Group, Mesh, Object3D, SphereGeometry, Vector3 } from "three";
 import { ambilBahan, buatBalok, buatBola, buatKapsul } from "./benda";
 import { buatLengan, rentangkan, type SisiBadan } from "./lengan";
 import { LETAK_KURSI_CM, TINGGI_KURSI_CM, TINGGI_MEJA_CM } from "./ruang";
@@ -73,18 +73,16 @@ function buatBadan() {
   const kepala = buatKepala();
   kepala.position.set(0, 62, -2);
   kepala.rotation.set(0.12, -0.12, 0);
-
-  const sabuk = buatBalok([34.2, 4, 22.2], "gelap", 1.9);
-  sabuk.position.y = 29;
-  const sensorBadan = buatBalok([9, 7, 3.4], "terang", 1.2);
-  sensorBadan.position.set(0, 29, 12.2);
-  badan.add(dada, leher, kepala, sabuk, sensorBadan);
-  return { badan, sensorBadan };
+  // Hanya penanda, tempat label sudut badan menempel.
+  const punggung = new Object3D();
+  punggung.position.set(0, 29, 10.5);
+  badan.add(dada, leher, kepala, punggung);
+  return { badan, punggung };
 }
 
 export function buatOrang() {
   const orang = new Group();
-  const { badan, sensorBadan } = buatBadan();
+  const { badan, punggung } = buatBadan();
   const kanan = buatLengan("lengan kanan", 1, buatTanganMenggenggam());
   const kiri = buatLengan("lengan kiri", -1, buatTanganRebah());
   orang.add(badan, kanan.lengan, kiri.lengan, ...buatKaki(1), ...buatKaki(-1));
@@ -96,5 +94,5 @@ export function buatOrang() {
     kanan.jangkau(badan.localToWorld(BAHU_KANAN.clone()), tanganKanan);
     kiri.jangkau(badan.localToWorld(BAHU_KIRI.clone()), TANGAN_KIRI);
   };
-  return { orang, gerakkan, sensorBadan };
+  return { orang, gerakkan, punggung };
 }

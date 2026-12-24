@@ -16,7 +16,7 @@ const DAFTAR_BAGIAN: Bagian[] = [
   },
   {
     pandangan: "badan",
-    judul: "Sensor di punggung membaca badanmu",
+    judul: "Badan tegak ikut dinilai",
     isi: ["Jadi terlihat kalau badan ikut condong saat tangan menjangkau.", "Tekan tombol Condongkan untuk mencoba."],
   },
   {

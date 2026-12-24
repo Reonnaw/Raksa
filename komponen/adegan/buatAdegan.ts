@@ -44,7 +44,7 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   const tulisLabel = ({ sendi1, sendi2 }: SudutSendi, sudutBadan: number): IsiLabel[] => [
     { benda: alat.potensiometer1, pandangan: "sendi", teks: `Sendi 1: ${Math.round(sendi1)}°` },
     { benda: alat.potensiometer2, pandangan: "sendi", teks: `Sendi 2: ${Math.round(Math.abs(sendi2))}°` },
-    { benda: orang.sensorBadan, pandangan: "badan", teks: `Badan: ${Math.round(sudutBadan)}°` },
+    { benda: orang.punggung, pandangan: "badan", teks: `Badan: ${Math.round(sudutBadan)}°` },
     { benda: alat.esp32, pandangan: "kirim", teks: "ESP32" },
   ];
   const label = buatPenempelLabel(wadah, 4, panggung.cariPiksel);
