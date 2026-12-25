@@ -19,13 +19,28 @@ Tanpa pengaturan apa pun, web memakai mode simulasi dengan mouse atau sentuhan.
 
 Data alat lewat EMQX Cloud Serverless langsung ke peramban. Hasil latihan lewat `/api/hasil` ke Supabase.
 
-1. Di Supabase, buka SQL Editor lalu jalankan isi `supabase/hasil-latihan.sql`.
+1. Di Supabase, buka SQL Editor lalu jalankan isi `supabase/hasil-latihan.sql`. Ulangi setiap berkas itu berubah, sebelum push. Data lama tetap ada.
 2. Salin `.env.example` menjadi `.env.local`, lalu isi. Berkas ini tidak ikut commit.
 3. Jalankan ulang `pnpm dev`.
 4. Buka halaman Pengaturan. Pilih sumber gerak, lalu isi kode peserta dan kode akses.
 5. Ulangi Atur posisi. Kalibrasi simulasi, alat, dan tiap peserta disimpan terpisah.
 
 `NEXT_PUBLIC_MQTT_USER` harus memakai pengguna yang hanya boleh Subscribe, karena sandinya bisa dibaca semua pengunjung.
+
+Jika sumber geraknya Alat, di beranda ada tombol Ikuti alat. Lengan 3D lalu bergerak bersama alat asli, jadi arah atau titik nol sensor yang salah langsung terlihat. Duduk tegak saat menekannya, karena sudut badan dihitung dari posisi itu. Tekan Berhenti ikuti setelah selesai, supaya kuota EMQX tidak terpakai.
+
+## Data yang disimpan
+
+Hasil masuk Supabase jika kode peserta dan kode akses sudah diisi.
+
+- `hasil_latihan`: satu baris untuk tiap sesi, berisi ringkasan dan kalibrasi yang dipakai.
+- `percobaan_latihan`: satu baris untuk tiap percobaan, berisi level, letak target, nilai, dan rekaman gerak.
+
+Tiap titik di kolom `rekaman` berisi `[x, y, waktu, sudut badan]`: cm, cm, milidetik sejak target muncul, dan derajat. Kolom ini kosong jika penyimpanan peramban penuh saat internet putus.
+
+Rekaman gerak peserta ikut tersimpan, jadi sebutkan di lembar persetujuan.
+
+Level terakhir tiap peserta disimpan di peramban, bukan di Supabase. Di laptop lain, latihan mulai lagi dari Level 1.
 
 ## Data dari ESP32
 
