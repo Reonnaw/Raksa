@@ -85,8 +85,8 @@ export function AdeganLatihan({ pandangan }: { pandangan: NamaPandangan }) {
   const petunjuk = mengikuti
     ? TULISAN_STATUS_ALAT[statusAlat]
     : "Arahkan mouse atau geser jari di atas meja.";
-  /** Di HP tombol yang mati disembunyikan, supaya adegannya lebih besar. */
-  const gayaContoh = mengikuti ? "max-lg:hidden" : "";
+  /** Di HP tombol Ikuti alat menggantikan tombol contoh, supaya adegannya tetap besar. */
+  const gayaContoh = pakaiAlat ? "px-3! max-lg:hidden" : "max-sm:px-3!";
 
   const gantiCondong = () => {
     adeganRef.current?.condongkan(!condong);
@@ -118,22 +118,17 @@ export function AdeganLatihan({ pandangan }: { pandangan: NamaPandangan }) {
       >
         <Tombol
           ragam="kedua"
-          className={`max-sm:px-3! ${gayaContoh}`}
+          className={gayaContoh}
           disabled={mengikuti}
           onClick={() => adeganRef.current?.contohkan()}
         >
           Contoh gerak
         </Tombol>
-        <Tombol
-          ragam="kedua"
-          className={gayaContoh}
-          disabled={mengikuti}
-          onClick={gantiCondong}
-        >
+        <Tombol ragam="kedua" disabled={mengikuti} onClick={gantiCondong}>
           {condong ? "Tegakkan" : "Condongkan"}
         </Tombol>
         {pakaiAlat && (
-          <Tombol ragam="kedua" className="max-lg:col-span-2 max-lg:mt-3" onClick={gantiIkut}>
+          <Tombol ragam="kedua" className="px-3!" onClick={gantiIkut}>
             {mengikuti ? "Berhenti ikuti" : "Ikuti alat"}
           </Tombol>
         )}
