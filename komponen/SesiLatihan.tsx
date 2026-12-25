@@ -106,9 +106,8 @@ function LatihanBerjalan({ kalibrasi, pengaturan, levelAwal }: PropsLatihanBerja
     if (!ringkasan || !peserta || !kodeAkses) return setAkhir({ ...layar, kiriman: "tanpa-kode" });
 
     setAkhir({ ...layar, kiriman: "mengirim" });
-    kirimHasil({ ...ringkasan, peserta }, kodeAkses).then((kiriman) =>
-      setAkhir({ ...layar, kiriman }),
-    );
+    const hasil = { ...ringkasan, peserta, kalibrasi, percobaan: sesi.semuaHasil };
+    kirimHasil(hasil, kodeAkses).then((kiriman) => setAkhir({ ...layar, kiriman }));
   };
 
   if (akhir) return <LayarSelesai {...akhir} />;

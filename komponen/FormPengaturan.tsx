@@ -92,7 +92,10 @@ function IsiPengaturan({ awal }: { awal: Pengaturan }) {
       <div className="space-y-5 border-t border-garis pt-6">
         <div>
           <h2>Simpan hasil ke riwayat</h2>
-          <p>Isi keduanya. Jika kosong, hanya hasil terakhir yang tersimpan di peramban ini.</p>
+          <p>
+            Isi keduanya supaya hasil dan rekaman geraknya tersimpan. Jika kosong, hanya hasil
+            terakhir yang tersimpan di peramban ini.
+          </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <Isian

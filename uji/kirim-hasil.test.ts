@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HasilLatihan } from "../lib/hasil";
+import type { HasilLatihan, KirimanLatihan } from "../lib/hasil";
 import { ambilRiwayat, kirimAntrean, kirimHasil } from "../lib/kirim-hasil";
 import { hitungRingkasan } from "../lib/ringkasan";
 import { buatHasilContoh } from "./hasil-contoh";
@@ -13,6 +13,13 @@ function buatHasil(jam: number): HasilLatihan {
   if (!ringkasan) throw new Error("ringkasan contoh kosong");
   return { ...ringkasan, peserta: "P01" };
 }
+
+/** Rekamannya sengaja jauh lebih besar daripada nilainya. */
+const buatKiriman = (jam: number): KirimanLatihan => ({
+  ...buatHasil(jam),
+  kalibrasi: { jangkauanCm: 26, sudutAwal: 0, sparcAwal: -1.6 },
+  percobaan: [buatHasilContoh({ rekaman: Array.from({ length: 300 }, (_, i) => [0, 10, i, 0]) })],
+});
 
 const server = vi.fn<typeof fetch>();
 const jawab = (status: number) => new Response(null, { status });
@@ -50,6 +57,38 @@ describe("kirimHasil", () => {
     expect(await kirimHasil(buatHasil(2), "kode")).toBe("terkirim");
     expect(server).toHaveBeenCalledTimes(3);
     expect(bacaSisa()).toEqual([]);
+  });
+
+  it("mengirim kalibrasi dan rekaman yang tertahan tanpa ada yang berubah", async () => {
+    server.mockRejectedValueOnce(new TypeError("offline"));
+    await kirimHasil(buatKiriman(1), "kode");
+    server.mockResolvedValue(jawab(201));
+    await kirimAntrean("kode");
+    expect(JSON.parse(String(server.mock.calls[1][1]?.body))).toEqual(buatKiriman(1));
+  });
+
+  it("melepas rekaman saat penyimpanan peramban penuh, mulai dari yang terbaru", async () => {
+    const ukuranSatu = JSON.stringify(buatKiriman(1)).length;
+    let batas = ukuranSatu * 1.5;
+    vi.stubGlobal("localStorage", {
+      getItem: (kunci: string) => isi.get(kunci) ?? null,
+      setItem: (kunci: string, teks: string) => {
+        if (teks.length > batas) throw new Error("penuh");
+        isi.set(kunci, teks);
+      },
+    });
+    const bacaRekaman = () =>
+      bacaSisa().map(({ percobaan }: KirimanLatihan) => percobaan?.[0].rekaman?.length ?? 0);
+    server.mockRejectedValue(new TypeError("offline"));
+
+    await kirimHasil(buatKiriman(1), "kode");
+    await kirimHasil(buatKiriman(2), "kode");
+    expect(bacaRekaman()).toEqual([300, 0]);
+    expect(JSON.parse(String(server.mock.calls[2][1]?.body))).toEqual(buatKiriman(2));
+
+    batas = ukuranSatu;
+    await kirimHasil(buatKiriman(3), "kode");
+    expect(bacaRekaman()).toEqual([0, 0, 0]);
   });
 
   it("tetap mencoba mengirim saat penyimpanan peramban diblokir", async () => {

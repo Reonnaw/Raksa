@@ -1,4 +1,4 @@
-import { sesuaiHasil, type HasilLatihan } from "./hasil";
+import { sesuaiHasil, sesuaiKiriman, type HasilLatihan, type KirimanLatihan } from "./hasil";
 import { bacaTeks, simpan, uraikan } from "./penyimpanan";
 
 const KUNCI_ANTREAN = "raksa.antrean-hasil";
@@ -33,8 +33,8 @@ function bacaStatus(jawaban: Response | null): StatusKirim {
 
 const sesuaiDaftar = (isi: unknown): isi is unknown[] => Array.isArray(isi);
 
-function bacaAntrean(): HasilLatihan[] {
-  return (uraikan(bacaTeks(KUNCI_ANTREAN) ?? "[]", sesuaiDaftar) ?? []).filter(sesuaiHasil);
+function bacaAntrean(): KirimanLatihan[] {
+  return (uraikan(bacaTeks(KUNCI_ANTREAN) ?? "[]", sesuaiDaftar) ?? []).filter(sesuaiKiriman);
 }
 
 /** Mengirim hasil yang tertahan. Yang belum terkirim tetap di antrean untuk dicoba lagi. */
@@ -56,10 +56,19 @@ export async function kirimAntrean(
   return statusAkhir;
 }
 
+const lepasRekaman = (hasil: KirimanLatihan): KirimanLatihan => ({
+  ...hasil,
+  percobaan: hasil.percobaan?.map((satuan) => ({ ...satuan, rekaman: undefined })),
+});
+
 /** Dicatat di antrean dulu, supaya tidak hilang saat internet putus atau halaman ditutup. */
-export function kirimHasil(hasil: HasilLatihan, kodeAkses: string): Promise<StatusKirim> {
-  const antrean = [...bacaAntrean(), hasil];
-  simpan(KUNCI_ANTREAN, antrean);
+export function kirimHasil(hasil: KirimanLatihan, kodeAkses: string): Promise<StatusKirim> {
+  const lama = bacaAntrean();
+  const antrean = [...lama, hasil];
+  // Saat penyimpanan peramban penuh, rekaman dilepas supaya nilainya tetap tercatat.
+  [antrean, [...lama, lepasRekaman(hasil)], antrean.map(lepasRekaman)].some((isi) =>
+    simpan(KUNCI_ANTREAN, isi),
+  );
   return kirimAntrean(kodeAkses, antrean);
 }
 
