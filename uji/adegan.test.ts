@@ -17,23 +17,35 @@ import { JANGKAUAN_CONTOH_CM } from "../komponen/adegan/gerakContoh";
 import { buatOrang } from "../komponen/adegan/orang";
 import { buatLaptop, buatMeja } from "../komponen/adegan/ruang";
 import { LUAS_KIPAS_RADIAN } from "../lib/bidang";
+import { JANGKAUAN_MAKS_CM } from "../lib/kalibrasi";
 import { TITIK_AWAL_CM } from "../lib/level";
 import { hitungSudutSendi, type Titik } from "../lib/posisi";
 import { SUDUT_BADAN_CONDONG_DERAJAT, SUDUT_DUDUK_TEGAK_DERAJAT } from "../lib/sumber-simulasi";
 
 const LANGKAH = [0, 0.25, 0.5, 0.75, 1];
 
-/** Titik di seluruh kipas yang bisa dicapai tangan di adegan. */
-const DAFTAR_TITIK: Titik[] = LANGKAH.flatMap((jauh) =>
-  LANGKAH.map((miring) => {
-    const arah = (2 * miring - 1) * LUAS_KIPAS_RADIAN;
-    const jarak = jauh * JANGKAUAN_CONTOH_CM;
-    return {
-      x: TITIK_AWAL_CM.x + jarak * Math.sin(arah),
-      y: TITIK_AWAL_CM.y + jarak * Math.cos(arah),
-    };
-  }),
-);
+/** Titik di seluruh kipas pada jarak-jarak itu. */
+const buatDaftarTitik = (daftarJarak: number[], daftarMiring = LANGKAH): Titik[] =>
+  daftarJarak.flatMap((jarak) =>
+    daftarMiring.map((miring) => {
+      const arah = (2 * miring - 1) * LUAS_KIPAS_RADIAN;
+      return {
+        x: TITIK_AWAL_CM.x + jarak * Math.sin(arah),
+        y: TITIK_AWAL_CM.y + jarak * Math.cos(arah),
+      };
+    }),
+  );
+/** Yang dipakai contoh gerak. Lebih jauh dari ini, batang dan kereta alat bisa mentok. */
+const TITIK_CONTOH = buatDaftarTitik(LANGKAH.map((jauh) => jauh * JANGKAUAN_CONTOH_CM));
+/**
+ * Sampai jangkauan terjauh yang diterima kalibrasi.
+ * Lurus ke depan berhenti di 25 cm, karena setelah itu batang alat mentok di dudukannya.
+ */
+const SEMUA_TITIK = [
+  ...TITIK_CONTOH,
+  ...buatDaftarTitik([20, 25]),
+  ...buatDaftarTitik([30, JANGKAUAN_MAKS_CM], [0, 0.25, 0.75, 1]),
+];
 
 function kumpulkanMesh(induk: Object3D): Mesh[] {
   const daftar: Mesh[] = [];
@@ -174,15 +186,22 @@ describe.each([
   const meja = buatMeja();
   const laptop = buatLaptop(new Texture());
 
-  /** Celah tersempit di antara semua letak tangan. */
-  const cariCelahTersempit = (benda: Object3D, rintangan: Object3D) =>
-    Math.min(
-      ...DAFTAR_TITIK.map((titik) => {
-        const letakTangan = letakkanDiMeja(titik, TINGGI_GENGGAMAN_CM);
-        gerakkanAlat(hitungSudutSendi(titik), gerakkanOrang(letakTangan, sudutBadan));
-        return hitungCelah(benda, rintangan);
-      }),
-    );
+  const ukurTiapTitik = (daftarTitik: Titik[], ukur: () => number) =>
+    daftarTitik.map((titik) => {
+      const letakTangan = letakkanDiMeja(titik, TINGGI_GENGGAMAN_CM);
+      gerakkanAlat(hitungSudutSendi(titik), gerakkanOrang(letakTangan, sudutBadan));
+      return ukur();
+    });
+  const cariCelahTersempit = (benda: Object3D, rintangan: Object3D, daftarTitik = SEMUA_TITIK) =>
+    Math.min(...ukurTiapTitik(daftarTitik, () => hitungCelah(benda, rintangan)));
+
+  it("lengan kanan tidak putus di siku", () => {
+    const celahSiku = ukurTiapTitik(SEMUA_TITIK, () => {
+      const [atas, bawah] = kumpulkanMesh(ambilBagian(orang, "lengan kanan")).map(ambilTitikWakil);
+      return atas[atas.length - 1].titik.distanceTo(bawah[0].titik);
+    });
+    expect(Math.max(...celahSiku)).toBeLessThan(0.1);
+  });
 
   it.each(["lengan kanan", "lengan kiri"])("%s tidak menembus alat, meja, atau laptop", (nama) => {
     const lengan = ambilBagian(orang, nama);
@@ -194,9 +213,13 @@ describe.each([
   it.each([
     ["kereta", "batang 2"],
     ["batang 2", "dudukan"],
-  ])("%s tidak menembus %s", (bagian, rintangan) => {
-    const celah = cariCelahTersempit(ambilBagian(alat, bagian), ambilBagian(alat, rintangan));
-    expect(celah).toBeGreaterThan(0);
+  ])("%s tidak menembus %s", (nama, namaRintangan) => {
+    const [bagian, rintangan] = [ambilBagian(alat, nama), ambilBagian(alat, namaRintangan)];
+    expect(cariCelahTersempit(bagian, rintangan, TITIK_CONTOH)).toBeGreaterThan(0);
+  });
+
+  it("badan tidak menembus meja", () => {
+    expect(cariCelahTersempit(ambilBagian(orang, "dada"), meja)).toBeGreaterThan(0);
   });
 
   it("alat tidak menembus badan atau laptop", () => {

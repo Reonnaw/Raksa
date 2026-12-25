@@ -1,6 +1,6 @@
 import { Group, Mesh, Object3D, SphereGeometry, Vector3 } from "three";
 import { ambilBahan, buatBalok, buatBola, buatKapsul } from "./benda";
-import { buatLengan, rentangkan, type SisiBadan } from "./lengan";
+import { buatLengan, PANJANG_LENGAN_MAKS_CM, rentangkan, type SisiBadan } from "./lengan";
 import { LETAK_KURSI_CM, TINGGI_KURSI_CM, TINGGI_MEJA_CM } from "./ruang";
 import { buatTanganMenggenggam, buatTanganRebah } from "./tangan";
 
@@ -9,6 +9,8 @@ const PINGGUL = new Vector3(0, TINGGI_KURSI_CM + 8, LETAK_KURSI_CM - 4);
 const BAHU_KANAN = new Vector3(17, 40, 0);
 const BAHU_KIRI = new Vector3(-17, 40, 0);
 const TANGAN_KIRI = new Vector3(-43, TINGGI_MEJA_CM, -5);
+/** Bahu bisa maju sejauh ini tanpa terlihat lepas. Selebihnya badan yang bergeser. */
+const BAHU_MAJU_MAKS_CM = 7;
 
 function buatKaki(sisi: SisiBadan): Mesh[] {
   const pangkal = new Vector3(sisi * 9, PINGGUL.y - 1, PINGGUL.z - 4);
@@ -94,6 +96,9 @@ export function buatOrang() {
    */
   const gerakkan = (tanganKanan: Vector3, sudutBadan: number): number => {
     badan.rotation.x = (-sudutBadan * Math.PI) / 180;
+    badan.position.copy(PINGGUL);
+    const jauhTangan = badan.localToWorld(BAHU_KANAN.clone()).distanceTo(tanganKanan);
+    badan.position.z -= Math.max(0, jauhTangan - PANJANG_LENGAN_MAKS_CM - BAHU_MAJU_MAKS_CM);
     badan.updateMatrixWorld();
     kiri.jangkau(badan.localToWorld(BAHU_KIRI.clone()), TANGAN_KIRI);
     return kanan.jangkau(badan.localToWorld(BAHU_KANAN.clone()), tanganKanan);

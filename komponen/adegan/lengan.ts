@@ -5,6 +5,8 @@ import { RADIUS_LENGAN_BAWAH_CM, RADIUS_PERGELANGAN_CM, type Tangan } from "./ta
 const PANJANG_LENGAN_ATAS_CM = 29;
 /** Dari siku sampai tengah genggaman. */
 const PANJANG_LENGAN_BAWAH_CM = 32;
+/** Dari bahu sampai genggaman. Siku tidak pernah lurus penuh. */
+export const PANJANG_LENGAN_MAKS_CM = PANJANG_LENGAN_ATAS_CM + PANJANG_LENGAN_BAWAH_CM - 0.1;
 /** 1 berarti siku menggantung lurus ke bawah, 0 berarti terangkat ke samping. */
 const BAGIAN_SIKU_KE_BAWAH = 0.5;
 const SUMBU_TEGAK = new Vector3(0, 1, 0);
@@ -23,7 +25,7 @@ function cariSiku(
   tinggiSikuMin: number,
 ): Vector3 {
   const lurus = tangan.clone().sub(bahu);
-  const jarak = Math.min(lurus.length(), PANJANG_LENGAN_ATAS_CM + PANJANG_LENGAN_BAWAH_CM - 0.1);
+  const jarak = lurus.length();
   lurus.normalize();
   const sampaiSiku =
     (PANJANG_LENGAN_ATAS_CM ** 2 - PANJANG_LENGAN_BAWAH_CM ** 2 + jarak ** 2) / (2 * jarak);
@@ -60,7 +62,13 @@ export function buatLengan(nama: string, sisi: SisiBadan, bentukTangan: Tangan) 
   lengan.add(atas, bawah, manset, tangan);
 
   /** Mengembalikan arah lengan bawah dalam radian. Nol berarti lurus ke arah pengguna. */
-  const jangkau = (bahu: Vector3, letakTangan: Vector3): number => {
+  const jangkau = (bahuDiam: Vector3, letakTangan: Vector3): number => {
+    // Bahu ikut maju saat tangan lebih jauh dari panjang lengan, supaya lengannya tidak putus.
+    const bahu = bahuDiam
+      .clone()
+      .sub(letakTangan)
+      .clampLength(0, PANJANG_LENGAN_MAKS_CM)
+      .add(letakTangan);
     const siku = cariSiku(bahu, letakTangan, sisi, tinggiSikuMin);
     tangan.position.copy(letakTangan);
     tangan.rotation.y = Math.atan2(siku.x - letakTangan.x, siku.z - letakTangan.z);
