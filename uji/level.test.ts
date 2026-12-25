@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buatAturanPercobaan, hitungUkuranLevel } from "../lib/level";
+import { buatAturanPercobaan, hitungUkuranLevel, sesuaiLevel } from "../lib/level";
 import { hitungJarak } from "../lib/posisi";
+
+describe("sesuaiLevel", () => {
+  it("hanya menerima level 1 sampai 10", () => {
+    expect([1, 6, 10].every(sesuaiLevel)).toBe(true);
+    expect([0, 11, 2.5, "6", null].some(sesuaiLevel)).toBe(false);
+  });
+});
 
 describe("hitungUkuranLevel", () => {
   it("memberi target besar, dekat, dan waktu panjang di level 1", () => {

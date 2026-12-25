@@ -1,3 +1,4 @@
+import type { Pengaturan } from "./pengaturan";
 import { RADIUS_TITIK_AWAL_CM, type AturanPercobaan } from "./percobaan";
 import type { Titik } from "./posisi";
 
@@ -18,6 +19,20 @@ const CELAH_MIN_CM = 1;
 
 /** Arah target dari titik awal. 0 berarti lurus ke depan, positif ke kanan. */
 const ARAH_TARGET_DERAJAT = [0, -30, 30, -15, 15, -30, 30, 0];
+
+/** Level dari simulasi tidak berlaku untuk alat, begitu juga milik peserta lain. */
+export function pilihKunciLevel({ sumber, peserta }: Pengaturan): string {
+  return `raksa.level.${sumber}.${peserta}`;
+}
+
+export function sesuaiLevel(isi: unknown): isi is number {
+  return (
+    typeof isi === "number" &&
+    Number.isInteger(isi) &&
+    isi >= LEVEL_TERENDAH &&
+    isi <= LEVEL_TERTINGGI
+  );
+}
 
 export function hitungUkuranLevel(level: number, jangkauanCm: number) {
   const tingkat = level - LEVEL_TERENDAH;

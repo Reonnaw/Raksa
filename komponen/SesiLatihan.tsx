@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
 import type { Kalibrasi } from "@/lib/kalibrasi";
 import { kirimHasil } from "@/lib/kirim-hasil";
-import { buatAturanPercobaan } from "@/lib/level";
+import { buatAturanPercobaan, LEVEL_TERENDAH, pilihKunciLevel } from "@/lib/level";
 import type { Pengaturan } from "@/lib/pengaturan";
 import { simpan } from "@/lib/penyimpanan";
 import type { PercobaanSelesai } from "@/lib/percobaan";
@@ -16,7 +16,7 @@ import { LayarIstirahat } from "./LayarIstirahat";
 import { LayarSelesai } from "./LayarSelesai";
 import { PanelLatihan } from "./PanelLatihan";
 import { Tombol } from "./Tombol";
-import { useKalibrasiTersimpan, usePengaturan } from "./usePengaturan";
+import { useKalibrasiTersimpan, useLevelTersimpan, usePengaturan } from "./usePengaturan";
 import { usePercobaan } from "./usePercobaan";
 
 /** Waktu sampel melompat saat tab disembunyikan, jadi percobaan yang berjalan diulang. */
@@ -32,8 +32,8 @@ function useSaatTabDisembunyikan(jalankan: () => void) {
   }, []);
 }
 
-function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
-  const [sesi, setSesi] = useState(SESI_BARU);
+function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi, levelAwal: number) {
+  const [sesi, setSesi] = useState({ ...SESI_BARU, level: levelAwal });
   const [dijeda, setDijeda] = useState(false);
   const { level, hasilBlok, keputusan } = sesi;
 
@@ -71,15 +71,22 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi) {
   return { sesi, dijeda, gantiJeda, lanjutBlok, area };
 }
 
-type PropsLatihanBerjalan = { kalibrasi: Kalibrasi; pengaturan: Pengaturan };
+type PropsLatihanBerjalan = { kalibrasi: Kalibrasi; pengaturan: Pengaturan; levelAwal: number };
 
-function LatihanBerjalan({ kalibrasi, pengaturan }: PropsLatihanBerjalan) {
+function LatihanBerjalan({ kalibrasi, pengaturan, levelAwal }: PropsLatihanBerjalan) {
   const { sumber, peserta, kodeAkses } = pengaturan;
   const [akhir, setAkhir] = useState<ComponentProps<typeof LayarSelesai> | null>(null);
   const [badanCondong, setBadanCondong] = useState(false);
-  const { sesi, dijeda, gantiJeda, lanjutBlok, area } = useLatihan(kalibrasi);
-  const sedangIstirahat = sesi.keputusan !== null;
+  const { sesi, dijeda, gantiJeda, lanjutBlok, area } = useLatihan(kalibrasi, levelAwal);
+  const { keputusan } = sesi;
+  const sedangIstirahat = keputusan !== null;
   const sudahSelesai = akhir !== null;
+
+  // Disimpan tiap blok, supaya tidak hilang saat halaman ditutup tanpa menekan Selesai.
+  // Tanpa kode peserta tidak disimpan, karena perangkatnya bisa dipakai bergantian.
+  useEffect(() => {
+    if (peserta && keputusan) simpan(pilihKunciLevel(pengaturan), keputusan.levelBerikutnya);
+  }, [pengaturan, peserta, keputusan]);
 
   // Di HP, posisi geser layar sebelumnya bisa menyembunyikan judul layar yang baru.
   useEffect(() => {
@@ -105,11 +112,11 @@ function LatihanBerjalan({ kalibrasi, pengaturan }: PropsLatihanBerjalan) {
   };
 
   if (akhir) return <LayarSelesai {...akhir} />;
-  if (sesi.keputusan) {
+  if (keputusan) {
     return (
       <LayarIstirahat
         level={sesi.level}
-        keputusan={sesi.keputusan}
+        keputusan={keputusan}
         onLanjut={lanjutBlok}
         onSelesai={akhiriLatihan}
       />
@@ -134,6 +141,7 @@ function LatihanBerjalan({ kalibrasi, pengaturan }: PropsLatihanBerjalan) {
 export function SesiLatihan() {
   const pengaturan = usePengaturan();
   const kalibrasi = useKalibrasiTersimpan();
+  const level = useLevelTersimpan();
 
   if (pengaturan === undefined || kalibrasi === undefined) return null;
   if (kalibrasi === null) {
@@ -150,5 +158,11 @@ export function SesiLatihan() {
       </section>
     );
   }
-  return <LatihanBerjalan kalibrasi={kalibrasi} pengaturan={pengaturan} />;
+  return (
+    <LatihanBerjalan
+      kalibrasi={kalibrasi}
+      pengaturan={pengaturan}
+      levelAwal={level ?? LEVEL_TERENDAH}
+    />
+  );
 }

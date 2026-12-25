@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pilihKunciKalibrasi } from "../lib/kalibrasi";
+import { pilihKunciLevel } from "../lib/level";
 import { PENGATURAN_AWAL, sesuaiPengaturan, sesuaiPeserta } from "../lib/pengaturan";
 
 describe("sesuaiPengaturan", () => {
@@ -19,14 +20,17 @@ describe("sesuaiPeserta", () => {
   });
 });
 
-describe("pilihKunciKalibrasi", () => {
-  it("memisahkan kalibrasi tiap sumber dan tiap peserta", () => {
+describe.each([
+  ["pilihKunciKalibrasi", pilihKunciKalibrasi],
+  ["pilihKunciLevel", pilihKunciLevel],
+])("%s", (_, pilihKunci) => {
+  it("memisahkan tiap sumber dan tiap peserta", () => {
     const kunci = [
       PENGATURAN_AWAL,
       { ...PENGATURAN_AWAL, peserta: "P01" },
       { ...PENGATURAN_AWAL, peserta: "P02" },
       { ...PENGATURAN_AWAL, sumber: "alat" as const, peserta: "P01" },
-    ].map(pilihKunciKalibrasi);
+    ].map(pilihKunci);
     expect(new Set(kunci).size).toBe(kunci.length);
   });
 });
