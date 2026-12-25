@@ -37,7 +37,8 @@ const DAFTAR_TITIK: Titik[] = LANGKAH.flatMap((jauh) =>
 
 function kumpulkanMesh(induk: Object3D): Mesh[] {
   const daftar: Mesh[] = [];
-  induk.updateMatrixWorld(true);
+  // Induknya ikut dihitung, karena batang 2 menempel di batang 1 yang berputar.
+  induk.updateWorldMatrix(true, true);
   induk.traverse((benda) => {
     if (benda instanceof Mesh) daftar.push(benda);
   });
