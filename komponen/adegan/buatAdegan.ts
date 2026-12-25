@@ -23,7 +23,7 @@ const LANGKAH_MAKS_DETIK = 0.1;
 type PilihanAdegan = {
   /** Kamera langsung berpindah dan contoh gerak tidak diputar sendiri. */
   kurangiGerak: boolean;
-  onSaran: (saran: Saran) => void;
+  onSaran: (saran: Saran | null) => void;
 };
 
 /** Menyusun semua benda dan mengembalikan fungsi untuk memajukan adegan sesaat. */

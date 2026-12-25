@@ -15,8 +15,11 @@ export const LEVEL_CONTOH = 6;
 /** Patokan kemulusan adegan, karena pengunjung belum mengatur posisi awal. */
 const SPARC_AWAL_CONTOH = -1.6;
 
-/** Menjalankan percobaan di adegan dan menilainya dengan aturan latihan yang asli. */
-export function buatGerakContoh(onSaran: (saran: Saran) => void) {
+/**
+ * Menjalankan percobaan di adegan dan menilainya dengan aturan latihan yang asli.
+ * Saran null berarti saran sebelumnya tidak berlaku lagi.
+ */
+export function buatGerakContoh(onSaran: (saran: Saran | null) => void) {
   const tubuh = buatTubuhContoh();
   const pemandangan = { ...PEMANDANGAN_KOSONG, jangkauanCm: JANGKAUAN_CONTOH_CM };
   let keadaan = PERCOBAAN_BARU;
@@ -52,6 +55,7 @@ export function buatGerakContoh(onSaran: (saran: Saran) => void) {
     condongkan(false);
     keadaan = PERCOBAAN_BARU;
     Object.assign(pemandangan, { target: null, hasil: null, jejak: [] });
+    onSaran(null);
   };
   /** Menampilkan posisi alat apa adanya. */
   const ikuti = ({ x, y, sudutBadan }: SampelGerak) => {

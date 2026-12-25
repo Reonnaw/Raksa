@@ -37,6 +37,21 @@ describe("adegan mengikuti alat", () => {
     });
   });
 
+  it("membatalkan contoh yang sedang berjalan beserta sarannya", () => {
+    const onSaran = vi.fn();
+    const gerak = buatGerakContoh(onSaran);
+    gerak.contohkan();
+    tungguTenang(gerak);
+    expect(onSaran.mock.lastCall?.[0]).toMatchObject({ jenis: "baik" });
+
+    gerak.contohkan();
+    for (let i = 0; i < 60; i += 1) gerak.maju(1 / 60);
+    onSaran.mockClear();
+    gerak.ikuti(buatSampel());
+    for (let i = 0; i < 4; i += 1) tungguTenang(gerak);
+    expect(onSaran.mock.calls).toEqual([[null]]);
+  });
+
   it("menghitung sudut badan dari sudut saat mulai mengikuti", () => {
     const gerak = buatGerakContoh(vi.fn());
     gerak.ikuti(buatSampel({ sudutBadan: null }));

@@ -11,7 +11,7 @@ import { Tombol } from "./Tombol";
 import { usePengaturan } from "./usePengaturan";
 
 /** Three.js cukup besar, jadi baru diunduh setelah tulisan halaman tampil. */
-function useAdegan(pandangan: NamaPandangan, onSaran: (saran: Saran) => void) {
+function useAdegan(pandangan: NamaPandangan, onSaran: (saran: Saran | null) => void) {
   const wadahRef = useRef<HTMLDivElement>(null);
   const adeganRef = useRef<Adegan | null>(null);
   const [keadaan, setKeadaan] = useState<"memuat" | "siap" | "gagal">("memuat");
@@ -96,7 +96,6 @@ export function AdeganLatihan({ pandangan }: { pandangan: NamaPandangan }) {
   const gantiIkut = () => {
     setMauIkut(!mengikuti);
     setCondong(false);
-    setSaran(null);
   };
 
   if (keadaan === "gagal") return <KipasContoh />;
