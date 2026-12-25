@@ -6,10 +6,10 @@ import { kirimHasil } from "@/lib/kirim-hasil";
 import { buatAturanPercobaan, LEVEL_TERENDAH, pilihKunciLevel } from "@/lib/level";
 import type { Pengaturan } from "@/lib/pengaturan";
 import { simpan } from "@/lib/penyimpanan";
-import type { PercobaanSelesai } from "@/lib/percobaan";
+import type { AturanPercobaan, PercobaanSelesai } from "@/lib/percobaan";
 import { hitungRingkasan, pilihKunciRingkasan } from "@/lib/ringkasan";
 import { pilihPetunjukGerak, pilihSaran } from "@/lib/saran";
-import { catatPercobaan, mulaiBlokBerikutnya, nilaiPercobaan, SESI_BARU } from "@/lib/sesi";
+import { buatCatatan, catatPercobaan, mulaiBlokBerikutnya, SESI_BARU } from "@/lib/sesi";
 import { AreaLatihan } from "./AreaLatihan";
 import { KipasContoh } from "./KipasContoh";
 import { LayarIstirahat } from "./LayarIstirahat";
@@ -37,9 +37,9 @@ function useLatihan({ jangkauanCm, sparcAwal, sudutAwal }: Kalibrasi, levelAwal:
   const [dijeda, setDijeda] = useState(false);
   const { level, hasilBlok, keputusan } = sesi;
 
-  const catatHasil = (percobaan: PercobaanSelesai) => {
-    const hasil = nilaiPercobaan(percobaan, sudutAwal);
-    setSesi((sebelumnya) => catatPercobaan(sebelumnya, hasil, sparcAwal));
+  const catatHasil = (percobaan: PercobaanSelesai, aturan: AturanPercobaan) => {
+    const catatan = buatCatatan(percobaan, aturan, { level, sudutAwal });
+    setSesi((sebelumnya) => catatPercobaan(sebelumnya, catatan, sparcAwal));
   };
   const { pemandanganRef, targetTampil, terimaSampel, ulangPercobaan } = usePercobaan({
     jangkauanAwalCm: jangkauanCm,

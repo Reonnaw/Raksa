@@ -13,7 +13,7 @@ type PilihanPercobaan = {
   /** null berarti belum ada percobaan yang berjalan. */
   aturan: AturanPercobaan | null;
   jangkauanAwalCm: number | null;
-  onSelesai: (hasil: PercobaanSelesai) => void;
+  onSelesai: (hasil: PercobaanSelesai, aturan: AturanPercobaan) => void;
 };
 
 /** Menjalankan percobaan demi percobaan dan memperbarui gambar lewat ref. */
@@ -51,7 +51,7 @@ export function usePercobaan({ aturan, jangkauanAwalCm, onSelesai }: PilihanPerc
       return;
     }
     keadaanRef.current = PERCOBAAN_BARU;
-    onSelesai(keadaan);
+    onSelesai(keadaan, aturan);
   };
 
   return { pemandanganRef, targetTampil, terimaSampel, ulangPercobaan, perbaruiPemandangan };

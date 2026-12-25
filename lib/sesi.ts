@@ -1,3 +1,4 @@
+import { ringkasRekaman, type CatatanPercobaan } from "./catatan-percobaan";
 import { hitungSparc } from "./kemulusan";
 import {
   PERCOBAAN_PER_BLOK,
@@ -7,12 +8,12 @@ import {
 } from "./keputusan-level";
 import { hitungIndeksKompensasi } from "./kompensasi";
 import { LEVEL_TERENDAH } from "./level";
-import type { PercobaanSelesai } from "./percobaan";
+import type { AturanPercobaan, PercobaanSelesai } from "./percobaan";
 
 export type Sesi = {
   level: number;
   hasilBlok: HasilPercobaan[];
-  semuaHasil: HasilPercobaan[];
+  semuaHasil: CatatanPercobaan[];
   /** Terisi setelah satu blok selesai, yaitu saat istirahat. */
   keputusan: KeputusanLevel | null;
 };
@@ -37,14 +38,28 @@ export function nilaiPercobaan(
   };
 }
 
-export function catatPercobaan(sesi: Sesi, hasil: HasilPercobaan, sparcAwal: number): Sesi {
-  const hasilBlok = [...sesi.hasilBlok, hasil];
+export function buatCatatan(
+  percobaan: PercobaanSelesai,
+  { target, radiusTargetCm }: AturanPercobaan,
+  { level, sudutAwal }: { level: number; sudutAwal: number | null },
+): CatatanPercobaan {
+  return {
+    ...nilaiPercobaan(percobaan, sudutAwal),
+    level,
+    target,
+    radiusTargetCm,
+    rekaman: ringkasRekaman(percobaan.rekaman),
+  };
+}
+
+export function catatPercobaan(sesi: Sesi, catatan: CatatanPercobaan, sparcAwal: number): Sesi {
+  const hasilBlok = [...sesi.hasilBlok, catatan];
   const blokSelesai = hasilBlok.length >= PERCOBAAN_PER_BLOK;
 
   return {
     level: sesi.level,
     hasilBlok,
-    semuaHasil: [...sesi.semuaHasil, hasil],
+    semuaHasil: [...sesi.semuaHasil, catatan],
     keputusan: blokSelesai ? putuskanLevel(sesi.level, hasilBlok, sparcAwal) : null,
   };
 }
