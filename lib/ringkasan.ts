@@ -58,7 +58,7 @@ export function hitungRingkasan(
   };
 }
 
-const angkaAtauNull = (nilai: unknown) => nilai === null || typeof nilai === "number";
+export const angkaAtauNull = (nilai: unknown) => nilai === null || typeof nilai === "number";
 
 export function sesuaiRingkasan(isi: unknown): isi is Ringkasan {
   if (typeof isi !== "object" || isi === null) return false;

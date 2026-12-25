@@ -73,7 +73,8 @@ describe("buatCatatan", () => {
     ["simulasi, tiap bingkai layar", 1000 / 60],
   ])("kemulusan bisa dihitung ulang dari rekaman %s", (_, selangMs) => {
     const gerak = buatGerakContoh({ jarakCm: 12, lamaMs: 1500, selangMs, getaranCm: 0.2 });
-    const { rekaman, sparc } = buatCatatan(buatSelesai(gerak), aturan, { level: 3, sudutAwal: 0 });
+    const catatan = buatCatatan(buatSelesai(gerak), aturan, { level: 3, sudutAwal: 0 });
+    const { rekaman = [], sparc } = catatan;
     const ulang = rekaman.map(([x, y, waktu, sudutBadan]) => ({ x, y, waktu, sudutBadan }));
     expect(hitungSparc(ulang)).toBeCloseTo(sparc ?? NaN, 1);
   });

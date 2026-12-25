@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { sesuaiHasil } from "@/lib/hasil";
+import { sesuaiKiriman } from "@/lib/hasil";
 import { sesuaiPeserta } from "@/lib/pengaturan";
 import { bacaDariTabel, simpanKeTabel } from "@/lib/tabel-hasil";
 
@@ -32,7 +32,7 @@ export function GET(request: Request) {
 export function POST(request: Request) {
   return layani(request, async () => {
     const isi: unknown = await request.json().catch(() => null);
-    if (!sesuaiHasil(isi)) return jawab(400);
+    if (!sesuaiKiriman(isi)) return jawab(400);
     await simpanKeTabel(isi);
     return jawab(201);
   });
