@@ -13,7 +13,12 @@ const LEBAR_BIDANG = Math.round((TINGGI_BIDANG * LEBAR_BIDANG_CM) / TINGGI_BIDAN
 const KIRI_PANEL = LEBAR_BIDANG + 2 * JARAK_TEPI;
 const HURUF = '"Atkinson Hyperlegible", sans-serif';
 
-type IsiLayar = { pemandangan: Pemandangan; level: number; badanCondong: boolean };
+type IsiLayar = {
+  pemandangan: Pemandangan;
+  level: number;
+  /** null jika sudut badan tidak terbaca. */
+  badanCondong: boolean | null;
+};
 
 function buatKanvas(lebar: number, tinggi: number): CanvasRenderingContext2D {
   const kanvas = document.createElement("canvas");
@@ -39,16 +44,18 @@ function gambarPanel(
   { level, badanCondong }: IsiLayar,
   warna: WarnaBidang,
 ) {
-  const [isi, latar] = badanCondong
-    ? [warna.perhatian, warna["perhatian-latar"]]
-    : [warna.baik, warna["baik-latar"]];
+  const tegak = badanCondong === false;
+  const [isi, latar] = tegak
+    ? [warna.baik, warna["baik-latar"]]
+    : [warna.perhatian, warna["perhatian-latar"]];
+  const tulisanLain = badanCondong ? "condong" : "tidak terbaca";
   const x = KIRI_PANEL + 24;
 
   tulis(ctx, `Level ${level}`, { x: KIRI_PANEL, y: TINGGI_MENU + 90, ukuran: 64, isi: warna.teks });
   ctx.fillStyle = latar;
   ctx.fillRect(KIRI_PANEL, TINGGI_MENU + 140, LEBAR_PIKSEL - KIRI_PANEL - JARAK_TEPI, 120);
   tulis(ctx, "Badan", { x, y: TINGGI_MENU + 188, ukuran: 34, isi });
-  tulis(ctx, badanCondong ? "condong" : "tegak", { x, y: TINGGI_MENU + 236, ukuran: 44, isi });
+  tulis(ctx, tegak ? "tegak" : tulisanLain, { x, y: TINGGI_MENU + 236, ukuran: 44, isi });
 }
 
 /** Layar laptop di adegan, berisi area latihan yang sama dengan halaman latihan. */

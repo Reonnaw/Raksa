@@ -14,6 +14,11 @@ function majukanPegas(pegas: Pegas, tujuan: number, kekakuan: number, detik: num
   pegas.nilai += pegas.laju * detik;
 }
 
+function diamkanPegas(pegas: Pegas, nilai: number) {
+  pegas.nilai = nilai;
+  pegas.laju = 0;
+}
+
 /** Tangan dan badan orang di adegan. Keduanya bergerak halus menuju tujuannya. */
 export function buatTubuhContoh() {
   const x: Pegas = { nilai: TITIK_AWAL_CM.x, laju: 0 };
@@ -28,11 +33,20 @@ export function buatTubuhContoh() {
   const condongkan = (condong: boolean) => {
     sudutTujuan = condong ? SUDUT_BADAN_CONDONG_DERAJAT : SUDUT_DUDUK_TEGAK_DERAJAT;
   };
+  /** Langsung berada di sana tanpa pegas. Sudut null berarti badan dibiarkan seperti adanya. */
+  const tempatkan = (titik: Titik, sudutBadan: number | null) => {
+    diamkanPegas(x, titik.x);
+    diamkanPegas(y, titik.y);
+    tujuan = titik;
+    if (sudutBadan === null) return;
+    diamkanPegas(badan, sudutBadan);
+    sudutTujuan = sudutBadan;
+  };
   const maju = (detik: number) => {
     majukanPegas(x, tujuan.x, KEKAKUAN_TANGAN, detik);
     majukanPegas(y, tujuan.y, KEKAKUAN_TANGAN, detik);
     majukanPegas(badan, sudutTujuan, KEKAKUAN_BADAN, detik);
     return { x: x.nilai, y: y.nilai, sudutBadan: badan.nilai };
   };
-  return { arahkan, condongkan, maju };
+  return { arahkan, condongkan, tempatkan, maju };
 }

@@ -3,6 +3,7 @@ import { tarikKeKipas } from "@/lib/bidang";
 import { BATAS_CONDONG_DERAJAT } from "@/lib/kompensasi";
 import { TITIK_AWAL_CM } from "@/lib/level";
 import { hitungJarak, hitungSudutSendi, type SudutSendi } from "@/lib/posisi";
+import type { SampelGerak } from "@/lib/profil-kecepatan";
 import type { Saran } from "@/lib/saran";
 import { bacaWarnaBidang } from "../gambarBidang";
 import { bacaDariMeja, buatAlat, letakkanDiMeja, TINGGI_GENGGAMAN_CM } from "./alat";
@@ -39,10 +40,17 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   panggung.adegan.add(buatRuang(layar.tekstur), alat.alat, orang.orang, sinyal);
 
   /** Tanda minus sendi 2 hanya berarti menekuk ke kiri, jadi tidak ikut ditulis. */
-  const tulisLabel = ({ sendi1, sendi2 }: SudutSendi, sudutBadan: number): IsiLabel[] => [
+  const tulisLabel = (
+    { sendi1, sendi2 }: SudutSendi,
+    sudutTerbaca: number | null,
+  ): IsiLabel[] => [
     { benda: alat.sendi1, pandangan: "sendi", teks: `Sendi 1: ${Math.round(sendi1)}°` },
     { benda: alat.sendi2, pandangan: "sendi", teks: `Sendi 2: ${Math.round(Math.abs(sendi2))}°` },
-    { benda: orang.punggung, pandangan: "badan", teks: `Badan: ${Math.round(sudutBadan)}°` },
+    {
+      benda: orang.punggung,
+      pandangan: "badan",
+      teks: `Badan: ${sudutTerbaca === null ? "tidak terbaca" : `${Math.round(sudutTerbaca)}°`}`,
+    },
     { benda: alat.esp32, pandangan: "kirim", teks: "ESP32" },
   ];
   const label = buatPenempelLabel(wadah, 4, panggung.cariPiksel);
@@ -52,8 +60,9 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
   let tanganSebelumnya = TITIK_AWAL_CM;
 
   const maju = (detik: number): boolean => {
-    const { posisi, pemandangan, mencontohkan } = gerak.maju(detik);
-    const badanCondong = posisi.sudutBadan > BATAS_CONDONG_DERAJAT;
+    const { posisi, sudutTerbaca, pemandangan, mencontohkan } = gerak.maju(detik);
+    const badanCondong =
+      sudutTerbaca === null ? null : Math.abs(sudutTerbaca) > BATAS_CONDONG_DERAJAT;
     const sudutSendi = hitungSudutSendi(posisi);
     const letakTangan = letakkanDiMeja(posisi, TINGGI_GENGGAMAN_CM);
     alat.gerakkan(sudutSendi, orang.gerakkan(letakTangan, posisi.sudutBadan));
@@ -63,7 +72,7 @@ function susunAdegan(wadah: HTMLElement, { kurangiGerak, onSaran }: PilihanAdega
     const { nama, sudutPandang } = kamera.maju(detik);
     sinyal.visible = nama === "utuh" || nama === "kirim";
     panggung.gambar(sudutPandang);
-    label.tempel(nama, tulisLabel(sudutSendi, posisi.sudutBadan));
+    label.tempel(nama, tulisLabel(sudutSendi, sudutTerbaca));
     return mencontohkan;
   };
   const bongkar = () => {
@@ -125,6 +134,15 @@ export function buatAdegan(wadah: HTMLElement, pilihan: PilihanAdegan) {
     },
     condongkan: (condong: boolean) => {
       gerak.condongkan(condong);
+      bangunkan();
+    },
+    /** Mulai sampel pertama, adegan digerakkan alat sampai berhentiMengikuti dipanggil. */
+    ikuti: (sampel: SampelGerak) => {
+      gerak.ikuti(sampel);
+      bangunkan();
+    },
+    berhentiMengikuti: () => {
+      gerak.berhentiMengikuti();
       bangunkan();
     },
     /** Tiap sudut pandang baru disertai satu contoh gerak, lalu berhenti. */
